@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, Facebook, Menu, Phone, UserPlus, X, Youtube } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink, Facebook, Menu, Phone, UserPlus, X, Youtube } from 'lucide-react';
 import { NAV, findSection } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +17,7 @@ interface Props {
   joinBannerLink: string;
   youtubeUrl: string;
   facebookUrl: string;
+  joinApplyUrl: string; // 조합가입신청 메뉴를 누르면 열 외부 주소 (비어 있으면 사이트 안 신청 폼)
 }
 
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
@@ -84,6 +85,7 @@ export default function Sidebar({
   joinBannerLink,
   youtubeUrl,
   facebookUrl,
+  joinApplyUrl,
 }: Props) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -187,6 +189,23 @@ export default function Sidebar({
                     <ul className="ml-1 overflow-hidden border-l border-slate-200" inert={!open}>
                       {section.children.map((c) => {
                         const active = pathname === c.href || pathname.startsWith(c.href + '/');
+                        // 조합가입신청: 관리자가 외부 주소를 넣었으면 새 창으로 열기
+                        if (c.href === '/join/apply' && /^https?:\/\//i.test(joinApplyUrl)) {
+                          return (
+                            <li key={c.href}>
+                              <a
+                                href={joinApplyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${c.label} (새 창)`}
+                                className="flex items-center gap-1.5 py-2 pl-4 pr-2 text-[16px] text-[#1E293B]/75 transition-colors hover:text-[#0F2547]"
+                              >
+                                {c.label}
+                                <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                              </a>
+                            </li>
+                          );
+                        }
                         return (
                           <li key={c.href}>
                             <Link

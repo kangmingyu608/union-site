@@ -8,6 +8,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
+  const joinApplyUrl = safeHref(s.joinApplyUrl);
+  // 가입 배너가 기본값(/join/apply)이고 외부 신청 주소가 있으면, 배너도 그 주소(새 창)로 연결
+  let joinBannerLink = safeHref(s.joinBannerLink) || '/join/apply';
+  if (joinBannerLink === '/join/apply' && /^https?:\/\//i.test(joinApplyUrl)) joinBannerLink = joinApplyUrl;
+
   return (
     <div className="min-h-screen bg-white">
       <Sidebar
@@ -17,9 +22,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         phone={s.sidebarPhone}
         noticeText={s.sidebarNoticeText}
         joinBannerImage={s.joinBannerImage}
-        joinBannerLink={safeHref(s.joinBannerLink) || '/join/apply'}
+        joinBannerLink={joinBannerLink}
         youtubeUrl={safeHref(s.youtubeUrl)}
         facebookUrl={safeHref(s.facebookUrl)}
+        joinApplyUrl={joinApplyUrl}
       />
       <div className="flex min-h-screen flex-col pt-14 lg:ml-72 lg:pt-0">
         <main className="flex-1">{children}</main>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import ApplicationForm from '@/components/ApplicationForm';
 import PageHeader, { PageContainer } from '@/components/PageHeader';
 import { getSettings } from '@/lib/db';
@@ -8,6 +9,12 @@ export const metadata: Metadata = { title: '조합가입신청' };
 
 export default async function ApplyPage() {
   const s = await getSettings();
+
+  // 관리자 > 사이트 설정에 '조합가입신청 외부 주소'가 있으면 그 주소로 바로 이동
+  // (사이드바·가입혜택안내의 버튼은 새 창으로 열리고, 이 주소로 직접 들어온 경우에만 여기서 이동)
+  const external = safeHref(s.joinApplyUrl);
+  if (external && external !== '/join/apply') redirect(external);
+
   return (
     <PageContainer>
       <PageHeader

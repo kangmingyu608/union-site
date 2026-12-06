@@ -6,6 +6,7 @@ import { CheckCircle2, ExternalLink, Lock } from 'lucide-react';
 import { submitApplication } from '@/lib/actions';
 import type { ApplicationType } from '@/lib/types';
 import SubmitButton from './SubmitButton';
+import { keepValues } from './keepValues';
 
 export default function ApplicationForm({
   type,
@@ -16,7 +17,7 @@ export default function ApplicationForm({
   cmsUrl?: string;
   cmsLabel?: string;
 }) {
-  const [state, action] = useActionState(submitApplication, null);
+  const [state, action, pending] = useActionState(submitApplication, null);
   const isJoin = type === 'join';
 
   if (state?.ok) {
@@ -38,7 +39,7 @@ export default function ApplicationForm({
   }
 
   return (
-    <form action={action} className="space-y-5" noValidate={false}>
+    <form onSubmit={keepValues(action)} className="space-y-5" noValidate={false}>
       <input type="hidden" name="type" value={type} />
       {/* 스팸 봇 방지 허니팟 (사람에게는 보이지 않음) */}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
@@ -144,7 +145,7 @@ export default function ApplicationForm({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton className="btn-primary px-8 py-3 text-base">{isJoin ? '가입 신청하기' : '상담 신청하기'}</SubmitButton>
+        <SubmitButton pending={pending} className="btn-primary px-8 py-3 text-base">{isJoin ? '가입 신청하기' : '상담 신청하기'}</SubmitButton>
         {isJoin && (
           <>
             {cmsUrl ? (

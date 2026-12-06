@@ -84,6 +84,7 @@ export async function saveSettings(fd: FormData): Promise<void> {
       joinBannerLink: linkField(fd, 'joinBannerLink', '조합가입신청 배너') || '/join/apply',
       youtubeUrl: linkField(fd, 'youtubeUrl', '유튜브'),
       facebookUrl: linkField(fd, 'facebookUrl', '페이스북'),
+      joinApplyUrl: linkField(fd, 'joinApplyUrl', '조합가입신청'),
       footerAddress: str(fd, 'footerAddress', 200),
       footerPhone: str(fd, 'footerPhone', 30),
       footerFax: str(fd, 'footerFax', 30),

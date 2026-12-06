@@ -56,7 +56,7 @@ export interface EventItem {
   description: string;
 }
 
-export type ApplicationType = 'join' | 'labor' | 'injury';
+export type ApplicationType = 'join' | 'labor' | 'injury' | 'paid';
 export type ApplicationStatus = 'pending' | 'done';
 
 export interface Application {
@@ -71,6 +71,10 @@ export interface Application {
   is_secret: boolean;
   status: ApplicationStatus;
   created_at: string;
+  // 유급조합활동신청 전용 (region = 소속, content = 해당 내용)
+  position?: string; // 직급
+  activity_date?: string | null; // 활동 날짜 YYYY-MM-DD
+  amount?: number | null; // 금액(원)
 }
 
 export type QuickIcon = 'phone' | 'user' | 'file' | 'calendar' | 'megaphone' | 'image';
@@ -100,6 +104,8 @@ export interface Settings {
   footerPhone: string;
   footerFax: string;
   footerEmail: string;
+  // 조합가입신청 외부 주소 (비어 있으면 사이트 안 신청 폼 사용)
+  joinApplyUrl: string;
   // CMS 자동이체 외부 링크
   cmsLabel: string;
   cmsUrl: string;
@@ -128,4 +134,5 @@ export const APPLICATION_LABEL: Record<ApplicationType, string> = {
   join: '조합가입신청',
   labor: '일반노무상담',
   injury: '산재상담/지원',
+  paid: '유급조합활동신청',
 };

@@ -55,6 +55,11 @@ export const NAV: NavSection[] = [
     ],
   },
   {
+    key: 'activity',
+    label: '유급조합활동',
+    children: [{ label: '유급조합활동신청', href: '/activity/paid' }],
+  },
+  {
     key: 'community',
     label: '참여마당',
     children: [{ label: '자유게시판', href: '/community/free' }],

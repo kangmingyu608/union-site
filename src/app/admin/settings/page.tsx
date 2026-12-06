@@ -153,7 +153,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </Section>
 
-        <Section title="조합비 CMS 자동이체 외부 링크 (조합가입신청 페이지 버튼)">
+        <Section title="조합가입신청 외부 주소">
+          <Field
+            label="조합가입신청 버튼을 누르면 열 주소"
+            hint="왼쪽 메뉴 '조합가입안내 > 조합가입신청'과 가입혜택안내의 신청 버튼이 이 주소를 새 창으로 엽니다. 비워두면 홈페이지 안의 신청서가 열립니다."
+          >
+            <input name="joinApplyUrl" maxLength={500} defaultValue={s.joinApplyUrl} placeholder="https://외부-신청-주소" className="input" />
+          </Field>
+        </Section>
+
+        <Section title="조합비 CMS 자동이체 외부 링크 (홈페이지 안 조합가입신청서의 버튼)">
           <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
             <Field label="버튼 이름">
               <input name="cmsLabel" maxLength={40} defaultValue={s.cmsLabel} className="input" />

@@ -71,11 +71,11 @@ create table if not exists public.events (
 );
 create index if not exists events_start_idx on public.events (start_date);
 
--- 6) 접수 내역 (조합가입신청 / 일반노무상담 / 산재상담) -------------
---    type: join | labor | injury     status: pending(접수대기) | done(상담완료)
+-- 6) 접수 내역 (조합가입신청 / 일반노무상담 / 산재상담 / 유급조합활동신청) ---
+--    type: join | labor | injury | paid     status: pending(접수대기) | done(상담완료·처리완료)
 create table if not exists public.applications (
   id         uuid primary key default gen_random_uuid(),
-  type       text not null check (type in ('join','labor','injury')),
+  type       text not null check (type in ('join','labor','injury','paid')),
   name       text not null,
   phone      text not null,
   region     text not null default '',             -- 소속/지역
@@ -84,7 +84,10 @@ create table if not exists public.applications (
   content    text not null default '',             -- 상담 내용
   is_secret  boolean not null default false,       -- 비밀글 여부
   status     text not null default 'pending' check (status in ('pending','done')),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  position      text not null default '',          -- 직급 (유급조합활동신청)
+  activity_date date,                              -- 활동 날짜 (유급조합활동신청)
+  amount        bigint check (amount is null or amount >= 0) -- 금액(원) (유급조합활동신청)
 );
 create index if not exists applications_type_idx on public.applications (type, created_at desc);
 

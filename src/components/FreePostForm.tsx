@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import { createFreePost, updateFreePost } from '@/lib/actions';
 import SubmitButton from './SubmitButton';
+import { keepValues } from './keepValues';
 
 export default function FreePostForm({
   mode,
@@ -12,10 +13,10 @@ export default function FreePostForm({
   mode: 'create' | 'edit';
   post?: { id: string; author: string; title: string; content: string };
 }) {
-  const [state, action] = useActionState(mode === 'create' ? createFreePost : updateFreePost, null);
+  const [state, action, pending] = useActionState(mode === 'create' ? createFreePost : updateFreePost, null);
 
   return (
-    <form action={action} className="space-y-5">
+    <form onSubmit={keepValues(action)} className="space-y-5">
       {post && <input type="hidden" name="id" value={post.id} />}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
@@ -76,7 +77,7 @@ export default function FreePostForm({
         <Link href={post ? `/community/free/${post.id}` : '/community/free'} className="btn-outline">
           취소
         </Link>
-        <SubmitButton>{mode === 'create' ? '등록' : '수정 완료'}</SubmitButton>
+        <SubmitButton pending={pending}>{mode === 'create' ? '등록' : '수정 완료'}</SubmitButton>
       </div>
     </form>
   );

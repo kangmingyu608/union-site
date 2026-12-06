@@ -104,6 +104,7 @@ export function buildSeed(): MockData {
       { id: randomUUID(), type: 'join', name: '김철수', phone: '010-1234-5678', region: '서울 / ○○제조', referrer: '이영희', title: '', content: '', is_secret: false, status: 'pending', created_at: daysAgo(1) },
       { id: randomUUID(), type: 'labor', name: '박민수', phone: '010-2222-3333', region: '경기', referrer: '', title: '퇴직금 관련 문의', content: '퇴직금을 받지 못했습니다. 어떻게 해야 하나요?', is_secret: true, status: 'pending', created_at: daysAgo(2) },
       { id: randomUUID(), type: 'injury', name: '최지은', phone: '010-4444-5555', region: '인천', referrer: '', title: '업무 중 부상 산재 신청', content: '작업 중 다쳐서 산재 신청을 하고 싶습니다.', is_secret: false, status: 'done', created_at: daysAgo(5) },
+      { id: randomUUID(), type: 'paid', name: '정우성', phone: '010-7777-8888', region: '○○지회', referrer: '', title: '', content: '정기 대의원대회 참석 (09:00~18:00)', is_secret: true, status: 'pending', created_at: daysAgo(1), position: '대의원', activity_date: ymd(y, m, 3), amount: 80000 },
     ],
   };
 }

@@ -12,8 +12,10 @@ import { deleteApplication, updateApplicationStatus } from '../actions';
 
 export const metadata = { title: '접수 내역' };
 
-const TYPES: ApplicationType[] = ['join', 'labor', 'injury'];
+const TYPES: ApplicationType[] = ['join', 'labor', 'injury', 'paid'];
 const PAGE_SIZE = 20;
+
+const won = (n?: number | null) => (typeof n === 'number' ? `${n.toLocaleString('ko-KR')}원` : '-');
 
 export default async function ApplicationsPage({
   searchParams,
@@ -38,12 +40,15 @@ export default async function ApplicationsPage({
   ]);
   const pendingBy = (t: ApplicationType) => pending.rows.filter((r) => r.type === t).length;
   const isJoin = type === 'join';
+  const isPaid = type === 'paid';
+  const doneLabel = isPaid ? '처리완료' : '상담완료';
   const back = `/admin/applications?type=${type}${status ? `&status=${status}` : ''}${page > 1 ? `&page=${page}` : ''}`;
   const exportHref = `/admin/applications/export?type=${type}${status ? `&status=${status}` : ''}`;
+  const pageTotal = isPaid ? list.rows.reduce((sum, a) => sum + (a.amount ?? 0), 0) : 0;
 
   return (
     <div className={adminPage}>
-      <AdminTitle title="접수 내역" desc="조합가입신청과 고충상담 접수 목록입니다. 처리 상태를 바꾸고 엑셀(CSV)로 내려받을 수 있습니다.">
+      <AdminTitle title="접수 내역" desc="조합가입신청, 고충상담, 유급조합활동신청 접수 목록입니다. 처리 상태를 바꾸고 엑셀(CSV)로 내려받을 수 있습니다.">
         <a href={exportHref} className="btn-primary">
           <Download className="h-4 w-4" /> 엑셀(CSV) 다운로드
         </a>
@@ -70,7 +75,7 @@ export default async function ApplicationsPage({
           {[
             [undefined, '전체'],
             ['pending', '접수대기'],
-            ['done', '상담완료'],
+            ['done', doneLabel],
           ].map(([v, l]) => (
             <Link
               key={l}
@@ -85,6 +90,11 @@ export default async function ApplicationsPage({
 
       <p className="mb-2 text-sm text-slate-500">
         총 <b className="text-navy">{list.total}</b>건
+        {isPaid && list.rows.length > 0 && (
+          <span className="ml-3">
+            이 페이지 금액 합계 <b className="text-navy">{won(pageTotal)}</b>
+          </span>
+        )}
       </p>
       <div className="space-y-3">
         {list.rows.length === 0 && <p className="card py-14 text-center text-slate-400">접수 내역이 없습니다.</p>}
@@ -94,20 +104,43 @@ export default async function ApplicationsPage({
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <b className="text-base text-slate-900">{a.name}</b>
-                  <a href={`tel:${a.phone}`} className="text-sm text-navy-500 hover:underline">
-                    {a.phone}
-                  </a>
-                  <time className="text-xs text-slate-400">{formatDateTime(a.created_at)}</time>
-                  {a.is_secret && (
+                  {a.phone && (
+                    <a href={`tel:${a.phone}`} className="text-sm text-navy-500 hover:underline">
+                      {a.phone}
+                    </a>
+                  )}
+                  <time className="text-xs text-slate-400">접수 {formatDateTime(a.created_at)}</time>
+                  {a.is_secret && !isPaid && (
                     <span className="flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
                       <Lock className="h-3 w-3" /> 비밀글
                     </span>
                   )}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  {a.region && <span>소속/지역: {a.region}</span>}
-                  {isJoin && a.referrer && <span className="ml-3">추천인: {a.referrer}</span>}
-                </p>
+                {isPaid ? (
+                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
+                    <div>
+                      <dt className="text-xs text-slate-400">소속</dt>
+                      <dd className="font-medium text-slate-800">{a.region || '-'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-400">직급</dt>
+                      <dd className="font-medium text-slate-800">{a.position || '-'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-400">활동 날짜</dt>
+                      <dd className="font-medium text-slate-800">{a.activity_date ? a.activity_date.replaceAll('-', '.') : '-'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-400">금액</dt>
+                      <dd className="whitespace-nowrap font-bold text-navy">{won(a.amount)}</dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {a.region && <span>소속/지역: {a.region}</span>}
+                    {isJoin && a.referrer && <span className="ml-3">추천인: {a.referrer}</span>}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -116,7 +149,7 @@ export default async function ApplicationsPage({
                   {(
                     [
                       ['pending', '접수대기', 'bg-amber-500'],
-                      ['done', '상담완료', 'bg-emerald-600'],
+                      ['done', doneLabel, 'bg-emerald-600'],
                     ] as const
                   ).map(([v, l, c]) => (
                     <form key={v} action={updateApplicationStatus}>
@@ -146,6 +179,7 @@ export default async function ApplicationsPage({
 
             {(a.title || a.content) && (
               <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">
+                {isPaid && <p className="mb-1 text-xs text-slate-400">해당 내용</p>}
                 {a.title && <p className="font-semibold text-slate-800">{a.title}</p>}
                 {a.content && <p className="mt-1 whitespace-pre-line leading-6 text-slate-600">{a.content}</p>}
               </div>

@@ -13,11 +13,13 @@ function cell(v: unknown): string {
   return `"${s.replace(/"/g, '""')}"`;
 }
 
+const TYPES: ApplicationType[] = ['join', 'labor', 'injury', 'paid'];
+
 export async function GET(req: NextRequest) {
   if (!(await isAdmin())) return new Response('Unauthorized', { status: 401 });
 
-  const typeParam = req.nextUrl.searchParams.get('type');
-  const type = (['join', 'labor', 'injury'].includes(typeParam ?? '') ? typeParam : 'join') as ApplicationType;
+  const typeParam = req.nextUrl.searchParams.get('type') as ApplicationType | null;
+  const type: ApplicationType = typeParam && TYPES.includes(typeParam) ? typeParam : 'join';
   const statusParam = req.nextUrl.searchParams.get('status');
   const status = statusParam === 'pending' || statusParam === 'done' ? statusParam : undefined;
 
@@ -27,19 +29,22 @@ export async function GET(req: NextRequest) {
     limit: 10000,
   });
 
-  const isJoin = type === 'join';
-  const header = isJoin
-    ? ['접수일시', '이름', '연락처', '소속/지역', '추천인', '남기신 말씀', '처리상태']
-    : ['접수일시', '이름', '연락처', '소속/지역', '제목', '내용', '비밀글', '처리상태'];
+  const st = (a: Application) => (a.status === 'done' ? (type === 'paid' ? '처리완료' : '상담완료') : '접수대기');
 
-  const lines = rows.map((a) =>
-    (isJoin
-      ? [formatDateTime(a.created_at), a.name, a.phone, a.region, a.referrer, a.content, a.status === 'done' ? '상담완료' : '접수대기']
-      : [formatDateTime(a.created_at), a.name, a.phone, a.region, a.title, a.content, a.is_secret ? '비밀글' : '', a.status === 'done' ? '상담완료' : '접수대기']
-    )
-      .map(cell)
-      .join(','),
-  );
+  let header: string[];
+  let toRow: (a: Application) => unknown[];
+  if (type === 'join') {
+    header = ['접수일시', '이름', '연락처', '소속/지역', '추천인', '남기신 말씀', '처리상태'];
+    toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.referrer, a.content, st(a)];
+  } else if (type === 'paid') {
+    header = ['접수일시', '이름', '연락처', '소속', '직급', '활동 날짜', '금액(원)', '해당 내용', '처리상태'];
+    toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.position ?? '', a.activity_date ?? '', a.amount ?? '', a.content, st(a)];
+  } else {
+    header = ['접수일시', '이름', '연락처', '소속/지역', '제목', '내용', '비밀글', '처리상태'];
+    toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.title, a.content, a.is_secret ? '비밀글' : '', st(a)];
+  }
+
+  const lines = rows.map((a) => toRow(a).map(cell).join(','));
 
   // UTF-8 BOM: 엑셀에서 한글이 깨지지 않도록
   const csv = '﻿' + [header.map(cell).join(','), ...lines].join('\r\n');

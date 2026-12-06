@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   footerPhone: '02-1234-5678',
   footerFax: '02-1234-5679',
   footerEmail: 'union@example.org',
+  joinApplyUrl: '',
   cmsLabel: 'CMS 자동이체 신청',
   cmsUrl: '',
   introText:
