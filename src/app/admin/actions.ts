@@ -62,6 +62,16 @@ const isUploaded = (url?: string | null) => !!url && !url.startsWith('/mock/');
 // ───────────── 사이트 설정 (노조명·로고·사이드바·퀵메뉴·푸터·페이지 문구) ─────────────
 const ICONS: QuickIcon[] = ['phone', 'user', 'file', 'calendar', 'megaphone', 'image'];
 
+/** 링크 입력값 정리: 비어 있으면 '', https:// 없이 쓴 주소는 자동으로 붙이고, 이상한 값은 오류로 알림 */
+function linkField(fd: FormData, key: string, label: string): string {
+  const v = str(fd, key, 500);
+  if (!v) return '';
+  const withScheme = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(v) ? `https://${v}` : v;
+  const ok = safeHref(withScheme);
+  if (!ok) throw new Error(`${label} 주소가 올바르지 않습니다. https:// 로 시작하는 주소나 /join/apply 같은 사이트 내부 경로를 입력해 주세요.`);
+  return ok;
+}
+
 export async function saveSettings(fd: FormData): Promise<void> {
   await run(fd, '/admin/settings', async () => {
     const cur = await getSettings();
@@ -71,6 +81,9 @@ export async function saveSettings(fd: FormData): Promise<void> {
       sidebarNoticeTitle: str(fd, 'sidebarNoticeTitle', 40),
       sidebarPhone: str(fd, 'sidebarPhone', 30),
       sidebarNoticeText: str(fd, 'sidebarNoticeText', 120),
+      joinBannerLink: linkField(fd, 'joinBannerLink', '조합가입신청 배너') || '/join/apply',
+      youtubeUrl: linkField(fd, 'youtubeUrl', '유튜브'),
+      facebookUrl: linkField(fd, 'facebookUrl', '페이스북'),
       footerAddress: str(fd, 'footerAddress', 200),
       footerPhone: str(fd, 'footerPhone', 30),
       footerFax: str(fd, 'footerFax', 30),
@@ -104,6 +117,18 @@ export async function saveSettings(fd: FormData): Promise<void> {
       if (isUploaded(cur.logoUrl)) await removeFile(cur.logoUrl);
       next.logoUrl = '';
     }
+
+    // 조합가입신청 배너 이미지 (Supabase Storage uploads 버킷의 branding/ 폴더)
+    const joinBanner = fd.get('joinBanner');
+    if (isFile(joinBanner)) {
+      const up = await uploadFile(joinBanner, 'branding');
+      if (isUploaded(cur.joinBannerImage)) await removeFile(cur.joinBannerImage);
+      next.joinBannerImage = up.url;
+    } else if (fd.get('removeJoinBanner') === 'on') {
+      if (isUploaded(cur.joinBannerImage)) await removeFile(cur.joinBannerImage);
+      next.joinBannerImage = '';
+    }
+
     await persistSettings(next);
   });
 }
