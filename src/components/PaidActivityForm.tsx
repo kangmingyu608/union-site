@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useActionState } from 'react';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { submitApplication } from '@/lib/actions';
 import SubmitButton from './SubmitButton';
@@ -10,7 +10,6 @@ import { keepValues } from './keepValues';
 /** 유급조합활동신청 폼 — 제출 내용은 공개되지 않고 관리자 접수 내역에서만 볼 수 있습니다 */
 export default function PaidActivityForm() {
   const [state, action, pending] = useActionState(submitApplication, null);
-  const [amount, setAmount] = useState('');
 
   if (state?.ok) {
     return (
@@ -29,12 +28,6 @@ export default function PaidActivityForm() {
       </div>
     );
   }
-
-  // 숫자만 남기고 천 단위 쉼표 표시 (서버에서도 숫자만 저장)
-  const onAmount = (v: string) => {
-    const d = v.replace(/[^0-9]/g, '').slice(0, 10);
-    setAmount(d ? Number(d).toLocaleString('ko-KR') : '');
-  };
 
   return (
     <form onSubmit={keepValues(action)} className="space-y-5">
@@ -84,22 +77,10 @@ export default function PaidActivityForm() {
           <input id="activity_date" name="activity_date" type="date" required className="input" />
         </div>
         <div>
-          <label htmlFor="amount" className="label">
-            금액 <span className="text-red-500">*</span>
+          <label htmlFor="edu_time" className="label">
+            교육시간 <span className="text-red-500">*</span>
           </label>
-          <div className="relative">
-            <input
-              id="amount"
-              name="amount"
-              required
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => onAmount(e.target.value)}
-              placeholder="예) 50,000"
-              className="input pr-10 text-right tabular-nums"
-            />
-            <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-slate-500">원</span>
-          </div>
+          <input id="edu_time" name="edu_time" required maxLength={50} placeholder="예) 13:00~17:00 (4시간)" className="input" />
         </div>
       </div>
 

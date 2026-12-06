@@ -87,7 +87,7 @@ create table if not exists public.applications (
   created_at timestamptz not null default now(),
   position      text not null default '',          -- 직급 (유급조합활동신청)
   activity_date date,                              -- 활동 날짜 (유급조합활동신청)
-  amount        bigint check (amount is null or amount >= 0) -- 금액(원) (유급조합활동신청)
+  edu_time      text not null default ''           -- 교육시간 (유급조합활동신청)
 );
 create index if not exists applications_type_idx on public.applications (type, created_at desc);
 

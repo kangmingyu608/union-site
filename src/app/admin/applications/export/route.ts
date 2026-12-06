@@ -37,8 +37,8 @@ export async function GET(req: NextRequest) {
     header = ['접수일시', '이름', '연락처', '소속/지역', '추천인', '남기신 말씀', '처리상태'];
     toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.referrer, a.content, st(a)];
   } else if (type === 'paid') {
-    header = ['접수일시', '이름', '연락처', '소속', '직급', '활동 날짜', '금액(원)', '해당 내용', '처리상태'];
-    toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.position ?? '', a.activity_date ?? '', a.amount ?? '', a.content, st(a)];
+    header = ['접수일시', '이름', '연락처', '소속', '직급', '활동 날짜', '교육시간', '해당 내용', '처리상태'];
+    toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.position ?? '', a.activity_date ?? '', a.edu_time ?? '', a.content, st(a)];
   } else {
     header = ['접수일시', '이름', '연락처', '소속/지역', '제목', '내용', '비밀글', '처리상태'];
     toRow = (a) => [formatDateTime(a.created_at), a.name, a.phone, a.region, a.title, a.content, a.is_secret ? '비밀글' : '', st(a)];

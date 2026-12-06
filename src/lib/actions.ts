@@ -69,7 +69,7 @@ async function submitPaidActivity(fd: FormData): Promise<FormState> {
   const region = str(fd, 'region', 100); // 소속
   const position = str(fd, 'position', 50); // 직급
   const activityDate = str(fd, 'activity_date', 10);
-  const amountDigits = str(fd, 'amount', 20).replace(/[^0-9]/g, '');
+  const eduTime = str(fd, 'edu_time', 50); // 교육시간
   const content = str(fd, 'content', 3000);
 
   if (name.length < 2) return { ok: false, message: '이름을 2자 이상 입력해 주세요.' };
@@ -77,9 +77,7 @@ async function submitPaidActivity(fd: FormData): Promise<FormState> {
   if (!region) return { ok: false, message: '소속을 입력해 주세요.' };
   if (!position) return { ok: false, message: '직급을 입력해 주세요.' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(activityDate)) return { ok: false, message: '활동 날짜를 선택해 주세요.' };
-  if (!amountDigits) return { ok: false, message: '금액을 숫자로 입력해 주세요. (예: 50000)' };
-  const amount = Number(amountDigits);
-  if (!Number.isSafeInteger(amount) || amount > 1_000_000_000) return { ok: false, message: '금액이 너무 큽니다. 다시 확인해 주세요.' };
+  if (!eduTime) return { ok: false, message: '교육시간을 입력해 주세요. (예: 13:00~17:00, 4시간)' };
   if (content.length < 2) return { ok: false, message: '해당 내용을 입력해 주세요.' };
   if (fd.get('consent') !== 'on') return { ok: false, message: '개인정보 수집·이용에 동의해 주세요.' };
 
@@ -96,7 +94,7 @@ async function submitPaidActivity(fd: FormData): Promise<FormState> {
       status: 'pending',
       position,
       activity_date: activityDate,
-      amount,
+      edu_time: eduTime,
     });
   } catch (e) {
     console.error(e);

@@ -40,11 +40,20 @@ function Brand({ unionName, logoUrl }: { unionName: string; logoUrl: string }) {
     <Link href="/" className="flex min-w-0 items-center gap-2.5 text-[#0F2547]" aria-label={`${unionName} 홈`}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" className="h-9 w-auto max-w-[56px] object-contain" />
+        <img src={logoUrl} alt="" className="h-9 w-auto max-w-[56px] shrink-0 object-contain" />
       ) : (
         <LogoMark className="h-9 w-9 shrink-0" />
       )}
-      <span className="truncate text-xl font-extrabold tracking-tight">{unionName}</span>
+      {/* 이름이 길면 글자를 조금 줄이고 띄어쓰기 자리에서 두 줄로 나눔 (말줄임 없음)
+          예) "한국노총 전국택배산업노동조합" → 한국노총 / 전국택배산업노동조합 */}
+      <span
+        className={cn(
+          'min-w-0 font-extrabold leading-tight tracking-tight [word-break:keep-all]',
+          unionName.length > 9 ? 'text-[15px] lg:text-[17px]' : 'text-xl',
+        )}
+      >
+        {unionName}
+      </span>
     </Link>
   );
 }
@@ -148,12 +157,12 @@ export default function Sidebar({
         )}
         aria-label="주 메뉴"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between px-6 pt-2 lg:h-24 lg:pt-4">
+        <div className="flex min-h-16 shrink-0 items-center justify-between gap-2 py-3 pl-5 pr-3 lg:min-h-24 lg:px-6 lg:pt-5">
           <Brand unionName={unionName} logoUrl={logoUrl} />
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-md p-2 text-[#0F2547] hover:bg-slate-100 lg:hidden"
+            className="shrink-0 rounded-md p-1.5 text-[#0F2547] hover:bg-slate-100 lg:hidden"
             aria-label="메뉴 닫기"
           >
             <X className="h-5 w-5" />

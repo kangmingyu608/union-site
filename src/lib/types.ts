@@ -74,7 +74,7 @@ export interface Application {
   // 유급조합활동신청 전용 (region = 소속, content = 해당 내용)
   position?: string; // 직급
   activity_date?: string | null; // 활동 날짜 YYYY-MM-DD
-  amount?: number | null; // 금액(원)
+  edu_time?: string; // 교육시간 (예: 13:00~17:00, 4시간)
 }
 
 export type QuickIcon = 'phone' | 'user' | 'file' | 'calendar' | 'megaphone' | 'image';

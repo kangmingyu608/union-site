@@ -15,8 +15,6 @@ export const metadata = { title: '접수 내역' };
 const TYPES: ApplicationType[] = ['join', 'labor', 'injury', 'paid'];
 const PAGE_SIZE = 20;
 
-const won = (n?: number | null) => (typeof n === 'number' ? `${n.toLocaleString('ko-KR')}원` : '-');
-
 export default async function ApplicationsPage({
   searchParams,
 }: {
@@ -44,7 +42,6 @@ export default async function ApplicationsPage({
   const doneLabel = isPaid ? '처리완료' : '상담완료';
   const back = `/admin/applications?type=${type}${status ? `&status=${status}` : ''}${page > 1 ? `&page=${page}` : ''}`;
   const exportHref = `/admin/applications/export?type=${type}${status ? `&status=${status}` : ''}`;
-  const pageTotal = isPaid ? list.rows.reduce((sum, a) => sum + (a.amount ?? 0), 0) : 0;
 
   return (
     <div className={adminPage}>
@@ -90,11 +87,6 @@ export default async function ApplicationsPage({
 
       <p className="mb-2 text-sm text-slate-500">
         총 <b className="text-navy">{list.total}</b>건
-        {isPaid && list.rows.length > 0 && (
-          <span className="ml-3">
-            이 페이지 금액 합계 <b className="text-navy">{won(pageTotal)}</b>
-          </span>
-        )}
       </p>
       <div className="space-y-3">
         {list.rows.length === 0 && <p className="card py-14 text-center text-slate-400">접수 내역이 없습니다.</p>}
@@ -131,8 +123,8 @@ export default async function ApplicationsPage({
                       <dd className="font-medium text-slate-800">{a.activity_date ? a.activity_date.replaceAll('-', '.') : '-'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-slate-400">금액</dt>
-                      <dd className="whitespace-nowrap font-bold text-navy">{won(a.amount)}</dd>
+                      <dt className="text-xs text-slate-400">교육시간</dt>
+                      <dd className="font-bold text-navy">{a.edu_time || '-'}</dd>
                     </div>
                   </dl>
                 ) : (
