@@ -37,12 +37,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <Field label="노조명 (사이드바·푸터·브라우저 제목)">
               <input name="unionName" required maxLength={40} defaultValue={s.unionName} className="input" />
             </Field>
-            <Field label="로고 이미지" hint="흰색/투명 배경 로고를 권장합니다 (사이드바 배경이 네이비입니다).">
+            <Field label="로고 이미지" hint="흰 배경에서 잘 보이는 진한 색 또는 투명 배경 로고를 권장합니다 (사이드바 배경이 흰색입니다).">
               {s.logoUrl && (
-                <div className="mb-2 inline-flex items-center gap-3 rounded-lg bg-navy p-3">
+                <div className="mb-2 inline-flex items-center gap-3 rounded-lg bg-white p-3 ring-1 ring-slate-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.logoUrl} alt="현재 로고" className="h-9 w-auto" />
-                  <label className="flex items-center gap-1.5 text-xs text-white/80">
+                  <label className="flex items-center gap-1.5 text-xs text-slate-500">
                     <input type="checkbox" name="removeLogo" /> 제거
                   </label>
                 </div>
@@ -52,7 +52,41 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </Section>
 
-        <Section title="좌측 사이드바 하단 배너 (공지 / 문의 전화번호)">
+        <Section title="좌측 사이드바 · 조합가입신청 배너와 SNS 링크">
+          <div className="grid gap-5 md:grid-cols-[260px_1fr]">
+            <Field label="조합가입신청 배너 이미지" hint="가로형 권장 (예: 480×200px). 등록하지 않으면 기본 남색 카드가 보입니다.">
+              <div className="mb-2 overflow-hidden rounded-xl ring-1 ring-slate-200">
+                {s.joinBannerImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={s.joinBannerImage} alt="현재 조합가입신청 배너" className="block h-auto max-h-40 w-full object-cover" />
+                ) : (
+                  <div className="flex items-center gap-2 bg-[#0F2547] px-4 py-3.5 text-sm font-bold text-white">
+                    조합가입신청 <span className="font-normal text-white/70">(기본 카드)</span>
+                  </div>
+                )}
+              </div>
+              {s.joinBannerImage && (
+                <label className="mb-2 flex items-center gap-1.5 text-xs text-slate-500">
+                  <input type="checkbox" name="removeJoinBanner" className="accent-navy" /> 이미지 지우고 기본 카드로
+                </label>
+              )}
+              <FileInput name="joinBanner" accept="image/*" resize maxPx={960} limitMb={UPLOAD_LIMIT_MB} label="조합가입신청 배너 업로드" />
+            </Field>
+            <div className="space-y-4">
+              <Field label="배너 클릭 시 이동할 주소" hint="사이트 안 경로(/join/apply)는 같은 창, https:// 외부 주소는 새 창으로 열립니다. 비우면 /join/apply">
+                <input name="joinBannerLink" maxLength={500} defaultValue={s.joinBannerLink} placeholder="/join/apply" className="input" />
+              </Field>
+              <Field label="유튜브 주소" hint="비워두면 유튜브 아이콘이 숨겨집니다.">
+                <input name="youtubeUrl" maxLength={500} defaultValue={s.youtubeUrl} placeholder="https://www.youtube.com/@채널이름" className="input" />
+              </Field>
+              <Field label="페이스북 주소" hint="비워두면 페이스북 아이콘이 숨겨집니다.">
+                <input name="facebookUrl" maxLength={500} defaultValue={s.facebookUrl} placeholder="https://www.facebook.com/페이지이름" className="input" />
+              </Field>
+            </div>
+          </div>
+        </Section>
+
+        <Section title="좌측 사이드바 고충상담 전화 박스">
           <div className="grid gap-4 md:grid-cols-3">
             <Field label="배너 제목">
               <input name="sidebarNoticeTitle" maxLength={40} defaultValue={s.sidebarNoticeTitle} className="input" />
