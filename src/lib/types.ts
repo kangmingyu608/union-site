@@ -88,6 +88,11 @@ export interface Settings {
   sidebarNoticeTitle: string;
   sidebarPhone: string;
   sidebarNoticeText: string;
+  // 좌측 사이드바 조합가입신청 배너 / SNS 링크
+  joinBannerImage: string; // 비어 있으면 기본 카드 표시
+  joinBannerLink: string; // 비어 있으면 /join/apply
+  youtubeUrl: string; // 비어 있으면 아이콘 숨김
+  facebookUrl: string; // 비어 있으면 아이콘 숨김
   // 퀵메뉴 카드 (3개)
   quickMenus: QuickMenu[];
   // 푸터
