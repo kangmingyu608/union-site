@@ -11,8 +11,8 @@ export interface HeroSlide {
 
 /**
  * 메인 히어로 배너: 글자 없이 사진만 가로 전체를 채워서 보여줍니다.
- * 모든 배너를 같은 비율(가로 5 : 세로 2)로 맞춰, 슬라이드가 바뀌어도 높이가 흔들리지 않습니다.
- * 권장 사진 크기: 1600×640px (비율이 다르면 위아래 또는 좌우가 조금 잘립니다)
+ * 모든 배너를 같은 비율(가로 768 : 세로 200)로 맞춰, 슬라이드가 바뀌어도 높이가 흔들리지 않습니다.
+ * 권장 사진 크기: 768×200px (선명하게 하려면 2배인 1536×400px). 비율이 다르면 위아래 또는 좌우가 잘립니다.
  */
 export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const [idx, setIdx] = useState(0);
@@ -30,7 +30,7 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="relative aspect-[5/2] overflow-hidden rounded-2xl bg-cream md:rounded-3xl"
+      className="relative aspect-[768/200] overflow-hidden rounded-2xl bg-cream md:rounded-3xl"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
