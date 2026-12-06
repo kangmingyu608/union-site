@@ -6,6 +6,10 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarNoticeTitle: '고충상담 전화',
   sidebarPhone: '02-1234-5678',
   sidebarNoticeText: '평일 09:00 ~ 18:00 · 상담 내용은 비밀이 보장됩니다.',
+  joinBannerImage: '',
+  joinBannerLink: '/join/apply',
+  youtubeUrl: '',
+  facebookUrl: '',
   quickMenus: [
     { label: '고충상담', href: '/counsel/labor', icon: 'phone' },
     { label: '조합가입안내', href: '/join/benefits', icon: 'user' },
