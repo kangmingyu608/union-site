@@ -11,38 +11,31 @@ import { deleteBanner, moveBanner, saveBanner } from '../actions';
 
 export const metadata = { title: '메인 배너' };
 
+const HINT = '권장 크기 1600×640px (가로 5 : 세로 2). 비율이 다르면 위아래나 좌우가 조금 잘립니다. 큰 사진은 자동으로 줄여집니다.';
+
 function BannerFields({ b }: { b?: Banner }) {
   return (
-    <div className="grid gap-4 md:grid-cols-[220px_1fr]">
+    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px] md:items-end">
       <div>
-        <Field label="배너 이미지" hint="가로형, 배경이 크림색/투명한 인물·일러스트 권장 · 큰 사진은 자동으로 줄여집니다">
-          <div className="mb-2 flex aspect-[4/3] items-end justify-end overflow-hidden rounded-lg bg-cream ring-1 ring-slate-200">
-            {b?.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={b.image_url} alt="" className="max-h-full w-full object-contain object-bottom" />
-            ) : (
-              <span className="m-auto text-xs text-slate-400">이미지 없음</span>
-            )}
-          </div>
-          <FileInput name="image" accept="image/*" resize maxPx={1400} limitMb={UPLOAD_LIMIT_MB} label="배너 이미지 업로드" />
-          {b?.image_url && (
-            <label className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-              <input type="checkbox" name="removeImage" className="accent-navy" /> 이미지 제거
-            </label>
+        <span className="label">{b ? '현재 사진 (메인 화면과 같은 비율로 미리보기)' : '배너 사진'}</span>
+        {/* 메인 화면과 똑같은 비율·자르기로 미리보기 */}
+        <div className="mb-2 aspect-[5/2] overflow-hidden rounded-xl bg-cream ring-1 ring-slate-200">
+          {b?.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={b.image_url} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full items-center justify-center text-sm text-slate-400">
+              {b ? '사진 없음 (메인에 표시되지 않습니다)' : '아래에서 사진을 선택하세요'}
+            </span>
           )}
+        </div>
+        <Field label={b ? '사진 바꾸기' : '사진 선택'} hint={HINT}>
+          <FileInput name="image" accept="image/*" resize maxPx={1920} limitMb={UPLOAD_LIMIT_MB} label="배너 사진 업로드" />
         </Field>
       </div>
-      <div className="space-y-4">
-        <Field label="메인 타이틀" hint="줄바꿈(Enter)이 그대로 반영됩니다.">
-          <textarea name="title" rows={2} required maxLength={200} defaultValue={b?.title} className="input" />
-        </Field>
-        <Field label="서브 문구">
-          <input name="subtitle" maxLength={300} defaultValue={b?.subtitle} className="input" />
-        </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="active" defaultChecked={b ? b.active : true} className="h-4 w-4 accent-navy" /> 메인에 노출
-        </label>
-      </div>
+      <label className="flex items-center gap-2 pb-1 text-sm">
+        <input type="checkbox" name="active" defaultChecked={b ? b.active : true} className="h-4 w-4 accent-navy" /> 메인에 노출
+      </label>
     </div>
   );
 }
@@ -55,12 +48,12 @@ export default async function BannersPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className={adminPage}>
-      <AdminTitle title="메인 배너 관리" desc="메인 화면 상단 슬라이드 배너를 추가·수정·삭제하고 순서를 바꿉니다." />
+      <AdminTitle title="메인 배너 관리" desc="메인 화면 맨 위에 사진만 슬라이드로 보여줍니다. 사진을 추가·교체·삭제하고 순서를 바꿀 수 있습니다." />
       <Flash {...sp} />
 
       <section className="card mb-8 border-2 border-dashed border-navy-300 p-5">
         <h2 className="mb-4 flex items-center gap-2 font-bold text-navy">
-          <Plus className="h-4 w-4" /> 새 배너 추가
+          <Plus className="h-4 w-4" /> 새 배너 사진 추가
         </h2>
         <form action={saveBanner} className="space-y-4">
           <BannerFields />
@@ -69,7 +62,7 @@ export default async function BannersPage({ searchParams }: { searchParams: Prom
       </section>
 
       <div className="space-y-5">
-        {rows.length === 0 && <p className="py-10 text-center text-slate-400">등록된 배너가 없습니다.</p>}
+        {rows.length === 0 && <p className="py-10 text-center text-slate-400">등록된 배너가 없습니다. 배너가 없으면 메인 화면에서 배너 영역이 숨겨집니다.</p>}
         {rows.map((b, i) => (
           <section key={b.id} className="card p-5">
             <div className="mb-4 flex items-center justify-between">
