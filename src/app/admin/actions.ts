@@ -156,27 +156,21 @@ async function nextOrder(table: 'banners' | 'faqs'): Promise<number> {
 // ───────────── 메인 배너 ─────────────
 export async function saveBanner(fd: FormData): Promise<void> {
   await run(fd, '/admin/banners', async () => {
+    // 메인 배너는 글자 없이 사진만 사용합니다 (title/subtitle 칸은 빈 값으로 둠)
     const id = str(fd, 'id', 40);
-    const patch: Partial<Banner> = {
-      title: text(fd, 'title', 200),
-      subtitle: str(fd, 'subtitle', 300),
-      active: fd.get('active') === 'on',
-    };
-    if (!patch.title) throw new Error('배너 제목을 입력해 주세요.');
-
-    const img = fd.get('image');
     const old = id ? await dbGet<Banner>('banners', id) : null;
-    if (isFile(img)) {
-      patch.image_url = (await uploadFile(img, 'banners')).url;
-    } else if (fd.get('removeImage') === 'on') {
-      patch.image_url = null;
-    }
-    if (old && 'image_url' in patch && isUploaded(old.image_url) && old.image_url !== patch.image_url) {
-      await removeFile(old.image_url!);
-    }
+    if (id && !old) throw new Error('존재하지 않는 배너입니다.');
+
+    const patch: Partial<Banner> = { active: fd.get('active') === 'on' };
+    const img = fd.get('image');
+    if (isFile(img)) patch.image_url = (await uploadFile(img, 'banners')).url;
+    if (!id && !patch.image_url) throw new Error('배너 사진을 선택해 주세요.');
+
+    // 사진을 바꿨으면 예전 사진 파일은 저장소에서 삭제
+    if (old && patch.image_url && isUploaded(old.image_url)) await removeFile(old.image_url!);
 
     if (id) await dbUpdate('banners', id, patch);
-    else await dbInsert<Banner>('banners', { image_url: null, ...patch, sort_order: await nextOrder('banners') });
+    else await dbInsert<Banner>('banners', { title: '', subtitle: '', ...patch, sort_order: await nextOrder('banners') });
   });
 }
 
