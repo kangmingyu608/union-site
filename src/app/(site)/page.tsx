@@ -43,9 +43,10 @@ export default async function HomePage() {
     dbList<EventItem>('events', { overlap: { from, to }, order: [['start_date', 'asc']] }),
   ]);
 
-  const slides: HeroSlide[] = banners.rows.length
-    ? banners.rows.map((b) => ({ id: b.id, image_url: b.image_url, title: b.title, subtitle: b.subtitle }))
-    : [{ id: 'default', image_url: null, title: `${s.unionName}\n든든한 동반자`, subtitle: '우리는 하나가 되어 더 나은 내일을 만듭니다' }];
+  // 사진이 등록된 배너만 표시 (하나도 없으면 배너 영역 자체를 숨김)
+  const slides: HeroSlide[] = banners.rows
+    .filter((b) => b.image_url)
+    .map((b) => ({ id: b.id, image_url: b.image_url as string }));
 
   return (
     <>
