@@ -11,7 +11,7 @@ import { deleteBanner, moveBanner, saveBanner } from '../actions';
 
 export const metadata = { title: '메인 배너' };
 
-const HINT = '권장 크기 1600×640px (가로 5 : 세로 2). 비율이 다르면 위아래나 좌우가 조금 잘립니다. 큰 사진은 자동으로 줄여집니다.';
+const HINT = '권장 크기 768×200px (더 선명하게는 1536×400px). 비율이 다르면 위아래나 좌우가 잘리니 위 미리보기로 확인하세요. 큰 사진은 자동으로 줄여집니다.';
 
 function BannerFields({ b }: { b?: Banner }) {
   return (
@@ -19,7 +19,7 @@ function BannerFields({ b }: { b?: Banner }) {
       <div>
         <span className="label">{b ? '현재 사진 (메인 화면과 같은 비율로 미리보기)' : '배너 사진'}</span>
         {/* 메인 화면과 똑같은 비율·자르기로 미리보기 */}
-        <div className="mb-2 aspect-[5/2] overflow-hidden rounded-xl bg-cream ring-1 ring-slate-200">
+        <div className="mb-2 aspect-[768/200] overflow-hidden rounded-xl bg-cream ring-1 ring-slate-200">
           {b?.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.image_url} alt="" className="h-full w-full object-cover" />
