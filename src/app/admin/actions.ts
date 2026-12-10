@@ -147,6 +147,13 @@ export async function saveSupply(fd: FormData): Promise<void> {
   });
 }
 
+export async function saveSupplyNotice(fd: FormData): Promise<void> {
+  await run(fd, '/admin/supplies', async () => {
+    const cur = await getSettings();
+    await persistSettings({ ...cur, supplyNotice: text(fd, 'supplyNotice', 300) });
+  });
+}
+
 export async function deleteSupply(fd: FormData): Promise<void> {
   await run(fd, '/admin/supplies', () => dbDelete('supplies', str(fd, 'id', 40)));
 }

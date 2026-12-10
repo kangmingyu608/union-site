@@ -3,10 +3,10 @@ import ConfirmButton from '@/components/admin/ConfirmButton';
 import { AdminTitle, Field, Flash, adminPage } from '@/components/admin/ui';
 import SubmitButton from '@/components/SubmitButton';
 import { isAdmin } from '@/lib/auth';
-import { dbList } from '@/lib/db';
+import { dbList, getSettings } from '@/lib/db';
 import type { Supply } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { deleteSupply, saveSupply } from '../actions';
+import { deleteSupply, saveSupply, saveSupplyNotice } from '../actions';
 
 export const metadata = { title: '물품 관리' };
 
@@ -14,7 +14,10 @@ export default async function SuppliesPage({ searchParams }: { searchParams: Pro
   // 레이아웃의 로그인 화면만으로는 하위 페이지 실행/데이터 전송을 막지 못하므로 페이지에서도 반드시 확인
   if (!(await isAdmin())) return null;
   const sp = await searchParams;
-  const { rows } = await dbList<Supply>('supplies', { order: [['sort_order', 'asc'], ['created_at', 'asc']] });
+  const [{ rows }, settings] = await Promise.all([
+    dbList<Supply>('supplies', { order: [['sort_order', 'asc'], ['created_at', 'asc']] }),
+    getSettings(),
+  ]);
 
   return (
     <div className={`${adminPage} max-w-4xl`}>
@@ -23,6 +26,13 @@ export default async function SuppliesPage({ searchParams }: { searchParams: Pro
         desc="조합원혜택 > 물품지원에 보이는 물품입니다. 조합원이 신청하면 신청 수량만큼 남은 수량이 자동으로 줄어듭니다. 물건을 더 들여오면 남은 수량을 고쳐 저장하세요."
       />
       <Flash {...sp} />
+
+      <form action={saveSupplyNotice} className="card mb-6 space-y-3 p-5">
+        <Field label="물품지원 화면 맨 위 안내 문구" hint="노란 안내 상자로 표시됩니다. 비워두면 안내 상자가 숨겨집니다.">
+          <textarea name="supplyNotice" rows={2} maxLength={300} defaultValue={settings.supplyNotice} className="input" />
+        </Field>
+        <SubmitButton className="btn-outline">문구 저장</SubmitButton>
+      </form>
 
       <section className="card mb-8 border-2 border-dashed border-navy-300 p-5">
         <h2 className="mb-4 flex items-center gap-2 font-bold text-navy">

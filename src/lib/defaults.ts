@@ -56,4 +56,5 @@ export const DEFAULT_SETTINGS: Settings = {
   privacyEmail: '',
   dataRegion: '',
   policyDate: '2026-12-10',
+  supplyNotice: '개인 지원은 불가합니다. 지회를 통해 지원해 주세요.',
 };

@@ -154,6 +154,7 @@ export interface Settings {
   privacyEmail: string;
   dataRegion: string; // 데이터 보관 지역 (Supabase 프로젝트 지역)
   policyDate: string; // 시행일 YYYY-MM-DD
+  supplyNotice: string; // 물품지원 화면 맨 위 안내 문구 (비우면 숨김)
 }
 
 export const BOARD_LABEL: Record<Board, string> = {
