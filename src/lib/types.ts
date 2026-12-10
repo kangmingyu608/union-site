@@ -5,7 +5,9 @@ export type Board =
   | 'agreement'
   | 'law'
   | 'education'
-  | 'free';
+  | 'free'
+  | 'library' // 자료실 게시판
+  | 'member'; // 조합원게시판
 
 export interface Attachment {
   name: string;
@@ -56,7 +58,7 @@ export interface EventItem {
   description: string;
 }
 
-export type ApplicationType = 'join' | 'labor' | 'injury' | 'paid';
+export type ApplicationType = 'join' | 'labor' | 'injury' | 'paid' | 'supply';
 export type ApplicationStatus = 'pending' | 'done';
 
 export interface Application {
@@ -75,9 +77,32 @@ export interface Application {
   position?: string; // 직급
   activity_date?: string | null; // 활동 날짜 YYYY-MM-DD
   edu_time?: string; // 교육시간 (예: 13:00~17:00, 4시간)
+  // 물품지원신청 전용 (region = 지회명)
+  address?: string; // 주소
+  supply_id?: string | null; // 신청한 물품
+  supply_name?: string; // 신청 당시 물품 이름
+  quantity?: number | null; // 신청 수량
+}
+
+/** 조합원혜택 > 물품지원 물품 (관리자가 이름·수량 관리, 신청 시 자동 차감) */
+export interface Supply {
+  id: string;
+  name: string;
+  stock: number; // 남은 수량
+  sort_order: number;
+  active: boolean;
+  created_at?: string;
 }
 
 export type QuickIcon = 'phone' | 'user' | 'file' | 'calendar' | 'megaphone' | 'image';
+
+/** 좌측 사이드바 배너 (조합가입신청, 조직도 등). 메인 화면 4번째 칸에도 같이 표시 */
+export interface SideBanner {
+  id: string;
+  image: string; // 비어 있으면 남색 기본 카드에 label 표시
+  link: string; // /사이트경로 또는 https:// 외부 주소
+  label: string; // 이미지 설명 겸 기본 카드 글자
+}
 
 export interface QuickMenu {
   label: string;
@@ -92,11 +117,16 @@ export interface Settings {
   sidebarNoticeTitle: string;
   sidebarPhone: string;
   sidebarNoticeText: string;
-  // 좌측 사이드바 조합가입신청 배너 / SNS 링크
-  joinBannerImage: string; // 비어 있으면 기본 카드 표시
-  joinBannerLink: string; // 비어 있으면 /join/apply
+  // 좌측 사이드바 배너 목록 (관리자 > 좌측 배너에서 추가·수정)
+  sideBanners: SideBanner[];
+  /** @deprecated 예전 단일 가입 배너 (sideBanners 가 없을 때 자동 변환용) */
+  joinBannerImage?: string;
+  /** @deprecated */
+  joinBannerLink?: string;
   youtubeUrl: string; // 비어 있으면 아이콘 숨김
   facebookUrl: string; // 비어 있으면 아이콘 숨김
+  // 메인 배너 자동 넘김 간격(초). 0 이면 자동으로 넘기지 않음
+  bannerIntervalSec: number;
   // 퀵메뉴 카드 (3개)
   quickMenus: QuickMenu[];
   // 푸터
@@ -118,6 +148,12 @@ export interface Settings {
   directionsText: string;
   mapEmbedUrl: string;
   workHours: string;
+  // 개인정보처리방침·이용약관 (비어 있으면 위원장/대표 연락처로 표시)
+  privacyOfficer: string; // 개인정보 보호책임자 (직책 성명)
+  privacyPhone: string;
+  privacyEmail: string;
+  dataRegion: string; // 데이터 보관 지역 (Supabase 프로젝트 지역)
+  policyDate: string; // 시행일 YYYY-MM-DD
 }
 
 export const BOARD_LABEL: Record<Board, string> = {
@@ -128,11 +164,14 @@ export const BOARD_LABEL: Record<Board, string> = {
   law: '노동법률자료',
   education: '교육자료',
   free: '자유게시판',
+  library: '자료실',
+  member: '조합원게시판',
 };
 
 export const APPLICATION_LABEL: Record<ApplicationType, string> = {
   join: '조합가입신청',
-  labor: '일반노무상담',
-  injury: '산재상담/지원',
+  labor: '고충게시판',
+  injury: '산재상담/지원(이전 접수)',
   paid: '유급조합활동신청',
+  supply: '물품지원신청',
 };

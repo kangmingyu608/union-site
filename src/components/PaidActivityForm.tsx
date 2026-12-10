@@ -6,6 +6,7 @@ import { CheckCircle2, Lock } from 'lucide-react';
 import { submitApplication } from '@/lib/actions';
 import SubmitButton from './SubmitButton';
 import { keepValues } from './keepValues';
+import ConsentBox from './ConsentBox';
 
 /** 유급조합활동신청 폼 — 제출 내용은 공개되지 않고 관리자 접수 내역에서만 볼 수 있습니다 */
 export default function PaidActivityForm() {
@@ -99,13 +100,7 @@ export default function PaidActivityForm() {
         />
       </div>
 
-      <label className="flex items-start gap-2.5 text-sm text-slate-600">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-navy" />
-        <span>
-          <b className="text-slate-800">[필수] 개인정보 수집·이용 동의</b> — 수집 항목: 이름, 연락처, 소속, 직급 · 이용 목적: 유급조합활동 신청
-          처리 · 보유 기간: 목적 달성 후 지체 없이 파기
-        </span>
-      </label>
+      <ConsentBox items="이름, 연락처, 소속, 직급" purpose="유급조합활동 신청 처리 및 본인 확인" />
 
       {state && !state.ok && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">

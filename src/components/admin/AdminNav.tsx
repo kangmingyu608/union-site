@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, CircleHelp, FileText, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Settings } from 'lucide-react';
+import { CircleHelp, FileText, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Package, PanelLeft, Settings } from 'lucide-react';
 import { adminLogout } from '@/app/admin/actions';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
   { href: '/admin', label: '대시보드', icon: LayoutDashboard, exact: true },
   { href: '/admin/banners', label: '메인 배너', icon: ImageIcon },
+  { href: '/admin/side-banners', label: '좌측 배너', icon: PanelLeft },
   { href: '/admin/settings', label: '사이트 설정', icon: Settings },
   { href: '/admin/posts', label: '게시글·자료', icon: FileText },
   { href: '/admin/faq', label: 'FAQ', icon: CircleHelp },
-  { href: '/admin/events', label: '캘린더', icon: Calendar },
+  { href: '/admin/supplies', label: '물품 관리', icon: Package },
   { href: '/admin/applications', label: '접수 내역', icon: Inbox },
 ];
 

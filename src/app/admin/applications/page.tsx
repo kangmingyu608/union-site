@@ -12,7 +12,8 @@ import { deleteApplication, updateApplicationStatus } from '../actions';
 
 export const metadata = { title: '접수 내역' };
 
-const TYPES: ApplicationType[] = ['join', 'labor', 'injury', 'paid'];
+// 산재상담(injury)은 예전 메뉴라 예전 접수가 남아 있을 때만 탭을 보여줌
+const TYPES: ApplicationType[] = ['join', 'labor', 'paid', 'supply', 'injury'];
 const PAGE_SIZE = 20;
 
 export default async function ApplicationsPage({
@@ -27,7 +28,7 @@ export default async function ApplicationsPage({
   const status = sp.status === 'pending' || sp.status === 'done' ? sp.status : undefined;
   const page = toInt(sp.page);
 
-  const [list, pending] = await Promise.all([
+  const [list, pending, injuryAll] = await Promise.all([
     dbList<Application>('applications', {
       where: { type, status },
       order: [['created_at', 'desc']],
@@ -35,17 +36,20 @@ export default async function ApplicationsPage({
       offset: (page - 1) * PAGE_SIZE,
     }),
     dbList<Application>('applications', { where: { status: 'pending' }, limit: 1000 }),
+    dbList<Application>('applications', { where: { type: 'injury' }, limit: 1 }),
   ]);
+  const tabs = TYPES.filter((t) => t !== 'injury' || injuryAll.total > 0 || type === 'injury');
   const pendingBy = (t: ApplicationType) => pending.rows.filter((r) => r.type === t).length;
   const isJoin = type === 'join';
   const isPaid = type === 'paid';
-  const doneLabel = isPaid ? '처리완료' : '상담완료';
+  const isSupply = type === 'supply';
+  const doneLabel = isSupply ? '발송완료' : isPaid ? '처리완료' : '상담완료';
   const back = `/admin/applications?type=${type}${status ? `&status=${status}` : ''}${page > 1 ? `&page=${page}` : ''}`;
   const exportHref = `/admin/applications/export?type=${type}${status ? `&status=${status}` : ''}`;
 
   return (
     <div className={adminPage}>
-      <AdminTitle title="접수 내역" desc="조합가입신청, 고충상담, 유급조합활동신청 접수 목록입니다. 처리 상태를 바꾸고 엑셀(CSV)로 내려받을 수 있습니다.">
+      <AdminTitle title="접수 내역" desc="조합가입신청, 고충게시판, 유급조합활동신청 접수 목록입니다. 모두 관리자만 볼 수 있습니다. 처리 상태를 바꾸고 엑셀(CSV)로 내려받을 수 있습니다.">
         <a href={exportHref} className="btn-primary">
           <Download className="h-4 w-4" /> 엑셀(CSV) 다운로드
         </a>
@@ -54,7 +58,7 @@ export default async function ApplicationsPage({
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
-          {TYPES.map((t) => (
+          {tabs.map((t) => (
             <Link
               key={t}
               href={`/admin/applications?type=${t}`}
@@ -102,13 +106,30 @@ export default async function ApplicationsPage({
                     </a>
                   )}
                   <time className="text-xs text-slate-400">접수 {formatDateTime(a.created_at)}</time>
-                  {a.is_secret && !isPaid && (
+                  {a.is_secret && type === 'injury' && (
                     <span className="flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
                       <Lock className="h-3 w-3" /> 비밀글
                     </span>
                   )}
                 </p>
-                {isPaid ? (
+                {isSupply ? (
+                  <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+                    <div>
+                      <dt className="text-xs text-slate-400">지회명</dt>
+                      <dd className="font-medium text-slate-800">{a.region || '-'}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-slate-400">신청 물품</dt>
+                      <dd className="whitespace-nowrap font-bold text-navy">
+                        {a.supply_name || '-'} × {a.quantity ?? '-'}개
+                      </dd>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1">
+                      <dt className="text-xs text-slate-400">주소</dt>
+                      <dd className="font-medium text-slate-800">{a.address || '-'}</dd>
+                    </div>
+                  </dl>
+                ) : isPaid ? (
                   <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
                     <div>
                       <dt className="text-xs text-slate-400">소속</dt>

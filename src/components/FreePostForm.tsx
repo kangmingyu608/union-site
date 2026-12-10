@@ -3,20 +3,25 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { createFreePost, updateFreePost } from '@/lib/actions';
+import type { CommunityBoard } from '@/lib/community';
 import SubmitButton from './SubmitButton';
 import { keepValues } from './keepValues';
+import ConsentBox from './ConsentBox';
 
 export default function FreePostForm({
   mode,
+  board,
   post,
 }: {
   mode: 'create' | 'edit';
+  board: CommunityBoard;
   post?: { id: string; author: string; title: string; content: string };
 }) {
   const [state, action, pending] = useActionState(mode === 'create' ? createFreePost : updateFreePost, null);
 
   return (
     <form onSubmit={keepValues(action)} className="space-y-5">
+      <input type="hidden" name="board" value={board} />
       {post && <input type="hidden" name="id" value={post.id} />}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
@@ -67,6 +72,14 @@ export default function FreePostForm({
         <textarea id="content" name="content" required maxLength={5000} rows={12} defaultValue={post?.content} className="input resize-y" />
       </div>
 
+      {mode === 'create' && (
+        <ConsentBox
+          items="닉네임, 비밀번호(암호화하여 저장)"
+          purpose="게시글 작성 및 수정·삭제 시 본인 확인"
+          retention="게시글 삭제 시 지체 없이 파기"
+        />
+      )}
+
       {state && !state.ok && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
           {state.message}
@@ -74,7 +87,7 @@ export default function FreePostForm({
       )}
 
       <div className="flex justify-end gap-2">
-        <Link href={post ? `/community/free/${post.id}` : '/community/free'} className="btn-outline">
+        <Link href={post ? `/community/${board}/${post.id}` : `/community/${board}`} className="btn-outline">
           취소
         </Link>
         <SubmitButton pending={pending}>{mode === 'create' ? '등록' : '수정 완료'}</SubmitButton>

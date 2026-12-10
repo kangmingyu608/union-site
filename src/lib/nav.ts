@@ -34,25 +34,17 @@ export const NAV: NavSection[] = [
       { label: '공지사항', href: '/news/notice' },
       { label: '보도자료/성명서', href: '/news/press' },
       { label: '조합활동갤러리', href: '/news/gallery' },
-      { label: '조합캘린더', href: '/news/calendar' },
     ],
   },
   {
     key: 'archive',
     label: '자료실',
-    children: [
-      { label: '단체협약/규약', href: '/archive/agreement' },
-      { label: '노동법률자료', href: '/archive/law' },
-      { label: '교육자료', href: '/archive/education' },
-    ],
+    children: [{ label: '자료실 게시판', href: '/archive/library' }],
   },
   {
     key: 'counsel',
     label: '고충상담',
-    children: [
-      { label: '일반노무상담', href: '/counsel/labor' },
-      { label: '산재상담/지원', href: '/counsel/injury' },
-    ],
+    children: [{ label: '고충게시판', href: '/counsel/board' }],
   },
   {
     key: 'activity',
@@ -60,9 +52,17 @@ export const NAV: NavSection[] = [
     children: [{ label: '유급조합활동신청', href: '/activity/paid' }],
   },
   {
+    key: 'benefit',
+    label: '조합원혜택',
+    children: [{ label: '물품지원', href: '/benefits/supply' }],
+  },
+  {
     key: 'community',
-    label: '참여마당',
-    children: [{ label: '자유게시판', href: '/community/free' }],
+    label: '자유게시판',
+    children: [
+      { label: '조합원게시판', href: '/community/member' },
+      { label: '자유게시판', href: '/community/free' },
+    ],
   },
 ];
 

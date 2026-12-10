@@ -5,9 +5,9 @@ import ConfirmButton from '@/components/admin/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import FileInput from '@/components/admin/FileInput';
 import { UPLOAD_LIMIT_MB } from '@/lib/storage';
-import { dbList } from '@/lib/db';
+import { dbList, getSettings } from '@/lib/db';
 import type { Banner } from '@/lib/types';
-import { deleteBanner, moveBanner, saveBanner } from '../actions';
+import { deleteBanner, moveBanner, saveBanner, saveBannerInterval } from '../actions';
 
 export const metadata = { title: '메인 배너' };
 
@@ -44,12 +44,43 @@ export default async function BannersPage({ searchParams }: { searchParams: Prom
   // 레이아웃의 로그인 화면만으로는 하위 페이지 실행/데이터 전송을 막지 못하므로 페이지에서도 반드시 확인
   if (!(await isAdmin())) return null;
   const sp = await searchParams;
-  const { rows } = await dbList<Banner>('banners', { order: [['sort_order', 'asc'], ['created_at', 'asc']] });
+  const [{ rows }, settings] = await Promise.all([
+    dbList<Banner>('banners', { order: [['sort_order', 'asc'], ['created_at', 'asc']] }),
+    getSettings(),
+  ]);
 
   return (
     <div className={adminPage}>
       <AdminTitle title="메인 배너 관리" desc="메인 화면 맨 위에 사진만 슬라이드로 보여줍니다. 사진을 추가·교체·삭제하고 순서를 바꿀 수 있습니다." />
       <Flash {...sp} />
+
+      {/* 자동 넘김 시간 */}
+      <form action={saveBannerInterval} className="card mb-6 flex flex-wrap items-end gap-3 p-5">
+        <div>
+          <label htmlFor="bannerIntervalSec" className="label">
+            배너 자동 넘김 시간
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="bannerIntervalSec"
+              name="bannerIntervalSec"
+              type="number"
+              min={0}
+              max={60}
+              step={1}
+              required
+              defaultValue={settings.bannerIntervalSec}
+              className="input !w-24 text-right"
+            />
+            <span className="text-sm text-slate-600">초마다 다음 배너로</span>
+          </div>
+        </div>
+        <SubmitButton className="btn-outline">시간 저장</SubmitButton>
+        <p className="w-full text-xs text-slate-400">
+          2~60초 사이로 정할 수 있습니다. 0을 넣으면 자동으로 넘기지 않고 좌우 화살표로만 넘깁니다. 배너가 2장 이상일 때만 넘어가며,
+          마우스를 배너 위에 올려두면 잠시 멈춥니다.
+        </p>
+      </form>
 
       <section className="card mb-8 border-2 border-dashed border-navy-300 p-5">
         <h2 className="mb-4 flex items-center gap-2 font-bold text-navy">

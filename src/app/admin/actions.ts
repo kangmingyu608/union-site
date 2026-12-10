@@ -14,6 +14,8 @@ import type {
   Post,
   QuickIcon,
   Settings,
+  SideBanner,
+  Supply,
 } from '@/lib/types';
 import { safeHref } from '@/lib/utils';
 
@@ -81,7 +83,6 @@ export async function saveSettings(fd: FormData): Promise<void> {
       sidebarNoticeTitle: str(fd, 'sidebarNoticeTitle', 40),
       sidebarPhone: str(fd, 'sidebarPhone', 30),
       sidebarNoticeText: str(fd, 'sidebarNoticeText', 120),
-      joinBannerLink: linkField(fd, 'joinBannerLink', '조합가입신청 배너') || '/join/apply',
       youtubeUrl: linkField(fd, 'youtubeUrl', '유튜브'),
       facebookUrl: linkField(fd, 'facebookUrl', '페이스북'),
       joinApplyUrl: linkField(fd, 'joinApplyUrl', '조합가입신청'),
@@ -99,6 +100,11 @@ export async function saveSettings(fd: FormData): Promise<void> {
       directionsText: text(fd, 'directionsText', 3000),
       mapEmbedUrl: /^https:\/\//.test(str(fd, 'mapEmbedUrl', 1000)) ? str(fd, 'mapEmbedUrl', 1000) : '',
       workHours: str(fd, 'workHours', 120),
+      privacyOfficer: str(fd, 'privacyOfficer', 60),
+      privacyPhone: str(fd, 'privacyPhone', 30),
+      privacyEmail: str(fd, 'privacyEmail', 100),
+      dataRegion: str(fd, 'dataRegion', 60),
+      policyDate: /^\d{4}-\d{2}-\d{2}$/.test(str(fd, 'policyDate', 10)) ? str(fd, 'policyDate', 10) : cur.policyDate,
       quickMenus: cur.quickMenus.map((q, i) => {
         const icon = str(fd, `qm_icon_${i}`) as QuickIcon;
         return {
@@ -119,18 +125,84 @@ export async function saveSettings(fd: FormData): Promise<void> {
       next.logoUrl = '';
     }
 
-    // 조합가입신청 배너 이미지 (Supabase Storage uploads 버킷의 branding/ 폴더)
-    const joinBanner = fd.get('joinBanner');
-    if (isFile(joinBanner)) {
-      const up = await uploadFile(joinBanner, 'branding');
-      if (isUploaded(cur.joinBannerImage)) await removeFile(cur.joinBannerImage);
-      next.joinBannerImage = up.url;
-    } else if (fd.get('removeJoinBanner') === 'on') {
-      if (isUploaded(cur.joinBannerImage)) await removeFile(cur.joinBannerImage);
-      next.joinBannerImage = '';
-    }
 
     await persistSettings(next);
+  });
+}
+
+// ───────────── 물품 관리 (조합원혜택 > 물품지원) ─────────────
+export async function saveSupply(fd: FormData): Promise<void> {
+  await run(fd, '/admin/supplies', async () => {
+    const id = str(fd, 'id', 40);
+    const name = str(fd, 'name', 50);
+    const stock = Number(str(fd, 'stock', 8));
+    if (!name) throw new Error('물품 이름을 입력해 주세요.');
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1_000_000) throw new Error('수량은 0 이상의 정수로 입력해 주세요.');
+    if (id) {
+      await dbUpdate('supplies', id, { name, stock, active: fd.get('active') === 'on' });
+    } else {
+      const { rows } = await dbList<Supply>('supplies', { order: [['sort_order', 'desc']], limit: 1 });
+      await dbInsert<Supply>('supplies', { name, stock, active: true, sort_order: (rows[0]?.sort_order ?? 0) + 1 });
+    }
+  });
+}
+
+export async function deleteSupply(fd: FormData): Promise<void> {
+  await run(fd, '/admin/supplies', () => dbDelete('supplies', str(fd, 'id', 40)));
+}
+
+// ───────────── 좌측 배너 (조합가입신청, 조직도 등) ─────────────
+// 사이트 설정(site_settings.data)의 sideBanners 목록에 저장 → 추가 SQL 필요 없음
+export async function saveSideBanner(fd: FormData): Promise<void> {
+  await run(fd, '/admin/side-banners', async () => {
+    const id = str(fd, 'id', 40);
+    const label = str(fd, 'label', 40);
+    const link = linkField(fd, 'link', '배너 이동') || '/join/apply';
+    if (!label) throw new Error('배너 이름을 입력해 주세요. (예: 조합가입신청, 조직도)');
+
+    const cur = await getSettings();
+    const list = [...cur.sideBanners];
+    const i = id ? list.findIndex((b) => b.id === id) : -1;
+    if (id && i < 0) throw new Error('존재하지 않는 배너입니다.');
+    const old: SideBanner | undefined = i >= 0 ? list[i] : undefined;
+
+    let image = old?.image ?? '';
+    const file = fd.get('image');
+    if (isFile(file)) {
+      image = (await uploadFile(file, 'side-banners')).url;
+      if (old && isUploaded(old.image)) await removeFile(old.image);
+    } else if (fd.get('removeImage') === 'on') {
+      if (old && isUploaded(old.image)) await removeFile(old.image);
+      image = '';
+    }
+
+    const next: SideBanner = { id: old?.id ?? crypto.randomUUID(), image, link, label };
+    if (i >= 0) list[i] = next;
+    else list.push(next);
+    await persistSettings({ ...cur, sideBanners: list });
+  });
+}
+
+export async function deleteSideBanner(fd: FormData): Promise<void> {
+  await run(fd, '/admin/side-banners', async () => {
+    const id = str(fd, 'id', 40);
+    const cur = await getSettings();
+    const b = cur.sideBanners.find((x) => x.id === id);
+    if (b && isUploaded(b.image)) await removeFile(b.image);
+    await persistSettings({ ...cur, sideBanners: cur.sideBanners.filter((x) => x.id !== id) });
+  });
+}
+
+export async function moveSideBanner(fd: FormData): Promise<void> {
+  await run(fd, '/admin/side-banners', async () => {
+    const id = str(fd, 'id', 40);
+    const cur = await getSettings();
+    const list = [...cur.sideBanners];
+    const i = list.findIndex((x) => x.id === id);
+    const j = fd.get('dir') === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    await persistSettings({ ...cur, sideBanners: list });
   });
 }
 
@@ -188,8 +260,20 @@ export async function moveBanner(fd: FormData): Promise<void> {
   await run(fd, '/admin/banners', () => moveItem('banners', str(fd, 'id', 40), fd.get('dir') === 'up' ? 'up' : 'down'));
 }
 
+/** 메인 배너 자동 넘김 간격(초) 저장. 0 = 자동으로 넘기지 않음, 그 외 2~60초 */
+export async function saveBannerInterval(fd: FormData): Promise<void> {
+  await run(fd, '/admin/banners', async () => {
+    const n = Math.round(Number(str(fd, 'bannerIntervalSec', 5)));
+    if (!Number.isFinite(n) || n < 0 || n > 60 || (n > 0 && n < 2)) {
+      throw new Error('자동 넘김 시간은 2~60초 사이로 입력해 주세요. (0을 넣으면 자동으로 넘기지 않습니다)');
+    }
+    const cur = await getSettings();
+    await persistSettings({ ...cur, bannerIntervalSec: n });
+  });
+}
+
 // ───────────── 게시글 / 자료실 / 갤러리 ─────────────
-const EDITABLE_BOARDS: Board[] = ['notice', 'press', 'gallery', 'agreement', 'law', 'education'];
+const EDITABLE_BOARDS: Board[] = ['notice', 'press', 'gallery', 'library'];
 
 export async function savePost(fd: FormData): Promise<void> {
   const board = str(fd, 'board', 20) as Board;

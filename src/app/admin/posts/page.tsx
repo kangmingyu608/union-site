@@ -13,7 +13,9 @@ import { deletePost } from '../actions';
 
 export const metadata = { title: '게시글·자료 관리' };
 
-const TABS: Board[] = ['notice', 'press', 'gallery', 'agreement', 'law', 'education', 'free'];
+const TABS: Board[] = ['notice', 'press', 'gallery', 'library', 'member', 'free'];
+// 조합원게시판·자유게시판은 방문자가 쓰는 게시판이라 관리자는 삭제만 가능
+const VISITOR_BOARDS: Board[] = ['member', 'free'];
 const PAGE_SIZE = 20;
 
 export default async function AdminPostsPage({
@@ -37,7 +39,7 @@ export default async function AdminPostsPage({
   return (
     <div className={adminPage}>
       <AdminTitle title="게시글·자료 관리" desc="공지사항, 보도자료/성명서, 활동갤러리, 자료실(첨부파일)을 등록·수정·삭제합니다.">
-        {board !== 'free' && (
+        {!VISITOR_BOARDS.includes(board) && (
           <Link href={`/admin/posts/edit?board=${board}`} className="btn-primary">
             <Plus className="h-4 w-4" /> 새 글 등록
           </Link>
@@ -59,7 +61,7 @@ export default async function AdminPostsPage({
           </Link>
         ))}
       </div>
-      {board === 'free' && <p className="mb-3 text-sm text-slate-500">자유게시판은 부적절한 글 삭제만 가능합니다.</p>}
+      {VISITOR_BOARDS.includes(board) && <p className="mb-3 text-sm text-slate-500">{BOARD_LABEL[board]}은 방문자가 쓰는 게시판이라 부적절한 글 삭제만 가능합니다.</p>}
 
       <div className="card divide-y divide-slate-100">
         {rows.length === 0 && <p className="py-14 text-center text-slate-400">등록된 글이 없습니다.</p>}
@@ -91,7 +93,7 @@ export default async function AdminPostsPage({
                 )}
               </p>
             </div>
-            {board !== 'free' && (
+            {!VISITOR_BOARDS.includes(board) && (
               <Link href={`/admin/posts/edit?board=${board}&id=${p.id}`} className="btn-outline !px-2.5" aria-label="수정">
                 <Pencil className="h-4 w-4" />
               </Link>

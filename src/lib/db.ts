@@ -16,7 +16,7 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 export const isSupabase = Boolean(SUPABASE_URL && SERVICE_KEY);
 
-export type TableName = 'posts' | 'banners' | 'faqs' | 'events' | 'applications';
+export type TableName = 'posts' | 'banners' | 'faqs' | 'events' | 'applications' | 'supplies';
 
 type Primitive = string | number | boolean;
 export interface Query {
@@ -61,6 +61,8 @@ function mock(): MockData {
     data = null;
   }
   g.__unionMock = data ?? buildSeed();
+  // 예전에 만든 로컬 데이터에 새 목록(물품 등)이 없으면 빈 목록으로 채움
+  if (!Array.isArray(g.__unionMock.supplies)) g.__unionMock.supplies = [];
   return g.__unionMock;
 }
 
@@ -191,6 +193,12 @@ function mergeSettings(raw: Partial<Settings> | null | undefined): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(raw ?? {}) };
   const qm = Array.isArray(raw?.quickMenus) ? raw!.quickMenus : [];
   s.quickMenus = DEFAULT_SETTINGS.quickMenus.map((d, i) => ({ ...d, ...(qm[i] ?? {}) }));
+  // 좌측 배너: 예전에 저장한 단일 가입 배너(joinBannerImage/joinBannerLink)가 있으면 첫 배너로 옮겨 씀
+  if (!Array.isArray(raw?.sideBanners)) {
+    s.sideBanners = [
+      { id: 'join', image: raw?.joinBannerImage || '', link: raw?.joinBannerLink || '/join/apply', label: '조합가입신청' },
+    ];
+  }
   return s;
 }
 
@@ -216,4 +224,36 @@ export async function saveSettings(settings: Settings): Promise<void> {
     .from('site_settings')
     .upsert({ id: 1, data: settings, updated_at: new Date().toISOString() });
   if (error) throw new Error(`[db] 설정 저장 실패: ${error.message}`);
+}
+
+// ─────────────────────────── 물품지원: 재고 차감 ───────────────────────────
+/**
+ * 남은 수량이 충분할 때만 한 번에 차감합니다 (동시에 여러 명이 신청해도 수량이 틀어지지 않음).
+ * 성공하면 물품 이름과 차감 후 남은 수량, 부족하면 null.
+ */
+export async function claimSupply(id: string, qty: number): Promise<{ name: string; stock: number } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !Number.isInteger(qty) || qty < 1) return null;
+  if (!isSupabase) {
+    const item = mock().supplies.find((x) => x.id === id);
+    if (!item || !item.active || item.stock < qty) return null;
+    item.stock -= qty;
+    persist();
+    return { name: item.name, stock: item.stock };
+  }
+  const { data, error } = await supabase().rpc('claim_supply', { p_id: id, p_qty: qty });
+  if (error) throw new Error(`[db] 물품 차감 실패: ${error.message}`);
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? { name: row.name as string, stock: row.stock as number } : null;
+}
+
+/** 차감 되돌리기 (신청 저장이 실패했을 때) */
+export async function releaseSupply(id: string, qty: number): Promise<void> {
+  if (!isSupabase) {
+    const item = mock().supplies.find((x) => x.id === id);
+    if (item) item.stock += qty;
+    persist();
+    return;
+  }
+  const { error } = await supabase().rpc('release_supply', { p_id: id, p_qty: qty });
+  if (error) console.error('[db] 물품 수량 복구 실패:', error.message);
 }

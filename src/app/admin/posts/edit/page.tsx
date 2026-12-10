@@ -11,7 +11,7 @@ import { humanSize } from '@/lib/utils';
 import { savePost } from '../../actions';
 
 export const metadata = { title: '글 등록/수정' };
-const EDITABLE: Board[] = ['notice', 'press', 'gallery', 'agreement', 'law', 'education'];
+const EDITABLE: Board[] = ['notice', 'press', 'gallery', 'library'];
 
 export default async function EditPostPage({
   searchParams,

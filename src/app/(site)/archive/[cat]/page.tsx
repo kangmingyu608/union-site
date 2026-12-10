@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import AttachmentList from '@/components/AttachmentList';
 import PageHeader, { PageContainer } from '@/components/PageHeader';
 import Pagination from '@/components/Pagination';
@@ -10,7 +10,8 @@ import { BOARD_LABEL, type Board, type Post } from '@/lib/types';
 import { toInt } from '@/lib/utils';
 
 const PAGE_SIZE = 10;
-const CATS = ['agreement', 'law', 'education'];
+// 자료실은 게시판 하나(library)만 사용. 예전 분류(단체협약/노동법률/교육자료) 주소는 자료실로 이동
+const OLD_CATS = ['agreement', 'law', 'education'];
 
 export async function generateMetadata({ params }: { params: Promise<{ cat: string }> }): Promise<Metadata> {
   return { title: BOARD_LABEL[(await params).cat as Board] ?? '자료실' };
@@ -24,7 +25,8 @@ export default async function ArchivePage({
   searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const { cat } = await params;
-  if (!CATS.includes(cat)) notFound();
+  if (OLD_CATS.includes(cat)) redirect('/archive/library');
+  if (cat !== 'library') notFound();
   const sp = await searchParams;
   const page = toInt(sp.page);
   const q = sp.q?.trim().slice(0, 50);
@@ -39,7 +41,7 @@ export default async function ArchivePage({
 
   return (
     <PageContainer>
-      <PageHeader section="자료실" title={BOARD_LABEL[cat as Board]} />
+      <PageHeader section="자료실" title="자료실 게시판" desc="단체협약, 규약, 노동법률, 교육 자료 등을 내려받을 수 있습니다." />
       <div className="mt-6 flex items-center justify-between gap-3">
         <p className="text-sm text-slate-500">
           전체 <b className="text-navy">{total}</b>건

@@ -13,11 +13,11 @@ export default async function AdminDashboard() {
   const [apps, pending, ...boardCounts] = await Promise.all([
     dbList<Application>('applications', { order: [['created_at', 'desc']], limit: 6 }),
     dbList<Application>('applications', { where: { status: 'pending' }, limit: 1 }),
-    ...(['notice', 'press', 'gallery', 'agreement', 'law', 'education', 'free'] as Board[]).map((b) =>
+    ...(['notice', 'press', 'gallery', 'library', 'member', 'free'] as Board[]).map((b) =>
       dbList<Post>('posts', { where: { board: b }, limit: 1 }),
     ),
   ]);
-  const boards = ['notice', 'press', 'gallery', 'agreement', 'law', 'education', 'free'] as Board[];
+  const boards = ['notice', 'press', 'gallery', 'library', 'member', 'free'] as Board[];
 
   return (
     <div className={adminPage}>

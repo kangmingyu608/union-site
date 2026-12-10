@@ -14,16 +14,17 @@ export interface HeroSlide {
  * 모든 배너를 같은 비율(가로 768 : 세로 200)로 맞춰, 슬라이드가 바뀌어도 높이가 흔들리지 않습니다.
  * 권장 사진 크기: 768×200px (선명하게 하려면 2배인 1536×400px). 비율이 다르면 위아래 또는 좌우가 잘립니다.
  */
-export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
+export default function HeroSlider({ slides, intervalSec = 5 }: { slides: HeroSlide[]; intervalSec?: number }) {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = slides.length;
 
   useEffect(() => {
-    if (count < 2 || paused) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % count), 6000);
+    // 배너가 2장 이상이고, 간격이 0보다 크고, 마우스를 올려두지 않았을 때만 자동으로 넘김
+    if (count < 2 || paused || intervalSec <= 0) return;
+    const t = setInterval(() => setIdx((i) => (i + 1) % count), intervalSec * 1000);
     return () => clearInterval(t);
-  }, [count, paused]);
+  }, [count, paused, intervalSec]);
 
   if (count === 0) return null;
   const go = (n: number) => setIdx((n + count) % count);

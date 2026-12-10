@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, ExternalLink, Facebook, Menu, Phone, UserPlus, X, Youtube } from 'lucide-react';
+import { ChevronDown, ExternalLink, Facebook, Menu, Phone, X, Youtube } from 'lucide-react';
+import SideBannerList from './SideBannerList';
+import type { ResolvedSideBanner } from '@/lib/sideBanners';
 import { NAV, findSection } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
@@ -13,8 +15,7 @@ interface Props {
   noticeTitle: string;
   phone: string;
   noticeText: string;
-  joinBannerImage: string;
-  joinBannerLink: string;
+  sideBanners: ResolvedSideBanner[]; // 좌측 배너 목록 (관리자 > 좌측 배너)
   youtubeUrl: string;
   facebookUrl: string;
   joinApplyUrl: string; // 조합가입신청 메뉴를 누르면 열 외부 주소 (비어 있으면 사이트 안 신청 폼)
@@ -90,8 +91,7 @@ export default function Sidebar({
   noticeTitle,
   phone,
   noticeText,
-  joinBannerImage,
-  joinBannerLink,
+  sideBanners,
   youtubeUrl,
   facebookUrl,
   joinApplyUrl,
@@ -241,30 +241,9 @@ export default function Sidebar({
           </ul>
         </nav>
 
-        {/* 하단 영역: 가입 배너 → SNS → 고충상담 전화 (관리자 > 사이트 설정에서 수정) */}
+        {/* 하단 영역: 좌측 배너들 → SNS → 고충상담 전화 (관리자 > 좌측 배너 / 사이트 설정에서 수정) */}
         <div className="mt-auto space-y-3 px-5 pb-5 pt-2">
-          <SmartLink
-            href={joinBannerLink}
-            label="조합가입신청"
-            className="group block overflow-hidden rounded-xl ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
-          >
-            {joinBannerImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={joinBannerImage} alt="조합가입신청" className="block h-auto max-h-40 w-full object-cover" />
-            ) : (
-              // 배너 이미지가 없을 때 보여주는 기본 카드
-              <span className="flex items-center gap-3 bg-[#0F2547] px-4 py-3.5 text-white">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-                  <UserPlus className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-extrabold">조합가입신청</span>
-                  <span className="block text-xs text-white/75">지금 가입하고 함께하세요</span>
-                </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-white/70 transition group-hover:translate-x-0.5" />
-              </span>
-            )}
-          </SmartLink>
+          <SideBannerList banners={sideBanners} />
 
           {hasSns && (
             <div className="flex gap-2">

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { hashPassword } from './auth';
 import { DEFAULT_SETTINGS } from './defaults';
 import { kstNow, ymd } from './date';
-import type { Application, Banner, EventItem, Faq, Post, Settings } from './types';
+import type { Application, Banner, EventItem, Faq, Post, Settings, Supply } from './types';
 
 export interface MockData {
   settings: Settings;
@@ -11,6 +11,7 @@ export interface MockData {
   faqs: Faq[];
   events: EventItem[];
   applications: Application[];
+  supplies: Supply[];
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
@@ -79,11 +80,12 @@ export function buildSeed(): MockData {
       post('gallery', '노동법 교육 세미나', '노동법 교육 세미나 현장입니다.', 11),
       post('gallery', '지역 간담회', '지역 조합원 간담회 사진입니다.', 19),
       post('gallery', '연대 집회 현장', '연대 집회 사진입니다.', 27),
-      post('agreement', '표준 단체협약(안) 2026', '단체교섭 시 참고할 수 있는 표준 단체협약(안)입니다.', 6, { attachments: sample }),
-      post('agreement', '조합 규약', '전국노동조합 규약 전문입니다.', 40, { attachments: sample }),
-      post('law', '근로기준법 핵심 해설', '임금, 근로시간, 휴가 등 핵심 조항을 쉽게 정리했습니다.', 7, { attachments: sample }),
-      post('law', '산업재해보상보험법 신청 가이드', '산재 신청 절차와 필요 서류를 안내합니다.', 22, { attachments: sample }),
-      post('education', '신규 조합원 교육 자료', '신규 조합원을 위한 기초 교육 자료입니다.', 10, { attachments: sample }),
+      post('library', '표준 단체협약(안) 2026', '단체교섭 시 참고할 수 있는 표준 단체협약(안)입니다.', 6, { attachments: sample }),
+      post('library', '조합 규약', '전국노동조합 규약 전문입니다.', 40, { attachments: sample }),
+      post('library', '근로기준법 핵심 해설', '임금, 근로시간, 휴가 등 핵심 조항을 쉽게 정리했습니다.', 7, { attachments: sample }),
+      post('library', '산업재해보상보험법 신청 가이드', '산재 신청 절차와 필요 서류를 안내합니다.', 22, { attachments: sample }),
+      post('library', '신규 조합원 교육 자료', '신규 조합원을 위한 기초 교육 자료입니다.', 10, { attachments: sample }),
+      post('member', '○○지회 정기 모임 안내드립니다', '이번 달 지회 모임은 셋째 주 금요일 저녁입니다.', 1, { author: '○○지회', password_hash: hashPassword('1234') }),
       post('free', '안녕하세요, 신규 가입했습니다', '앞으로 잘 부탁드립니다!', 2, { author: '새내기', password_hash: hashPassword('1234') }),
       post('free', '교육 신청 문의드려요', '상반기 교육은 언제부터 신청 가능한가요?', 6, { author: '궁금이', password_hash: hashPassword('1234') }),
     ],
@@ -99,6 +101,11 @@ export function buildSeed(): MockData {
       { id: randomUUID(), title: '단체교섭', start_date: ymd(y, m, 14), end_date: ymd(y, m, 14), color: 'red', description: '' },
       { id: randomUUID(), title: '지역 간담회', start_date: ymd(y, m, 21), end_date: ymd(y, m, 22), color: 'green', description: '' },
       { id: randomUUID(), title: '연말 조합원 모임', start_date: ymd(y, m, 28), end_date: ymd(y, m, 28), color: 'orange', description: '' },
+    ],
+    supplies: [
+      { id: randomUUID(), name: '우비', stock: 50, sort_order: 1, active: true, created_at: daysAgo(3) },
+      { id: randomUUID(), name: '생수 (1박스)', stock: 30, sort_order: 2, active: true, created_at: daysAgo(3) },
+      { id: randomUUID(), name: '핫팩 (10개입)', stock: 0, sort_order: 3, active: true, created_at: daysAgo(3) },
     ],
     applications: [
       { id: randomUUID(), type: 'join', name: '김철수', phone: '010-1234-5678', region: '서울 / ○○제조', referrer: '이영희', title: '', content: '', is_secret: false, status: 'pending', created_at: daysAgo(1) },

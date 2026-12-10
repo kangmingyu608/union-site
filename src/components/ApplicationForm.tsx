@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
-import { CheckCircle2, ExternalLink, Lock } from 'lucide-react';
+import { CheckCircle2, ExternalLink } from 'lucide-react';
 import { submitApplication } from '@/lib/actions';
 import type { ApplicationType } from '@/lib/types';
 import SubmitButton from './SubmitButton';
 import { keepValues } from './keepValues';
+import ConsentBox from './ConsentBox';
 
 export default function ApplicationForm({
   type,
@@ -99,25 +100,16 @@ export default function ApplicationForm({
         <>
           <div>
             <label htmlFor="title" className="label">
-              상담 제목 <span className="text-red-500">*</span>
+              제목 <span className="text-red-500">*</span>
             </label>
             <input id="title" name="title" required minLength={2} maxLength={100} className="input" />
           </div>
           <div>
             <label htmlFor="content" className="label">
-              상담 내용 <span className="text-red-500">*</span>
+              내용 <span className="text-red-500">*</span>
             </label>
             <textarea id="content" name="content" required minLength={5} maxLength={3000} rows={7} className="input resize-y" />
           </div>
-          <label className="flex items-start gap-2.5 rounded-lg bg-navy-50 p-3.5 text-sm text-slate-700">
-            <input type="checkbox" name="is_secret" className="mt-0.5 h-4 w-4 accent-navy" />
-            <span>
-              <span className="flex items-center gap-1 font-semibold text-navy">
-                <Lock className="h-3.5 w-3.5" /> 비밀글로 접수
-              </span>
-              체크하면 목록에 제목이 공개되지 않으며, 담당자만 내용을 확인합니다.
-            </span>
-          </label>
         </>
       )}
 
@@ -130,13 +122,7 @@ export default function ApplicationForm({
         </div>
       )}
 
-      <label className="flex items-start gap-2.5 text-sm text-slate-600">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-navy" />
-        <span>
-          <b className="text-slate-800">[필수] 개인정보 수집·이용 동의</b> — 수집 항목: 이름, 연락처, 소속/지역 · 이용 목적:{' '}
-          {isJoin ? '조합 가입 안내 및 연락' : '상담 진행 및 연락'} · 보유 기간: 목적 달성 후 지체 없이 파기
-        </span>
-      </label>
+      <ConsentBox items={isJoin ? '이름, 연락처, 소속/지역, 추천인' : '이름, 연락처, 소속/지역'} purpose={isJoin ? '조합 가입 안내 및 본인 확인' : '상담 답변 및 본인 확인'} />
 
       {state && !state.ok && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
@@ -145,7 +131,7 @@ export default function ApplicationForm({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton pending={pending} className="btn-primary px-8 py-3 text-base">{isJoin ? '가입 신청하기' : '상담 신청하기'}</SubmitButton>
+        <SubmitButton pending={pending} className="btn-primary px-8 py-3 text-base">{isJoin ? '가입 신청하기' : '고충 접수하기'}</SubmitButton>
         {isJoin && (
           <>
             {cmsUrl ? (

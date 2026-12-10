@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { Calendar, ChevronRight, FileText, Image as ImageIcon, Megaphone, Phone, UserCheck } from 'lucide-react';
 import HeroSlider, { type HeroSlide } from '@/components/HeroSlider';
-import MonthCalendar from '@/components/MonthCalendar';
+import SideBannerList from '@/components/SideBannerList';
 import Thumb from '@/components/Thumb';
 import { dbList, getSettings } from '@/lib/db';
-import { formatDate, monthRange, parseYearMonth } from '@/lib/date';
-import type { Banner, EventItem, Post, QuickIcon } from '@/lib/types';
+import { formatDate } from '@/lib/date';
+import { resolveSideBanners } from '@/lib/sideBanners';
+import type { Banner, Post, QuickIcon } from '@/lib/types';
 
 const ICONS: Record<QuickIcon, React.ComponentType<{ className?: string }>> = {
   phone: Phone,
@@ -31,16 +32,12 @@ function Widget({ title, href, more = '더보기', children }: { title: string; 
 }
 
 export default async function HomePage() {
-  const { year, month } = parseYearMonth();
-  const { from, to } = monthRange(year, month);
-
-  const [s, banners, notices, press, gallery, events] = await Promise.all([
+  const [s, banners, notices, press, gallery] = await Promise.all([
     getSettings(),
     dbList<Banner>('banners', { where: { active: true }, order: [['sort_order', 'asc']] }),
     dbList<Post>('posts', { where: { board: 'notice' }, order: [['pinned', 'desc'], ['created_at', 'desc']], limit: 6 }),
     dbList<Post>('posts', { where: { board: 'press' }, order: [['created_at', 'desc']], limit: 3 }),
     dbList<Post>('posts', { where: { board: 'gallery' }, order: [['created_at', 'desc']], limit: 4 }),
-    dbList<EventItem>('events', { overlap: { from, to }, order: [['start_date', 'asc']] }),
   ]);
 
   // 사진이 등록된 배너만 표시 (하나도 없으면 배너 영역 자체를 숨김)
@@ -51,7 +48,7 @@ export default async function HomePage() {
   return (
     <>
       <div className="mx-auto w-full max-w-6xl px-5 pb-8 pt-6 md:px-8 lg:px-10 lg:pt-10">
-        <HeroSlider slides={slides} />
+        <HeroSlider slides={slides} intervalSec={s.bannerIntervalSec} />
 
         {/* 퀵메뉴 카드 */}
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -123,18 +120,10 @@ export default async function HomePage() {
             )}
           </Widget>
 
-          <Widget title={`${month}월 조합 일정`} href={`/news/calendar`} more="전체">
-            <MonthCalendar year={year} month={month} events={events.rows} compact />
-            <ul className="mt-2 space-y-1 border-t border-slate-100 pt-2 text-xs text-slate-600">
-              {events.rows.slice(0, 3).map((e) => (
-                <li key={e.id} className="truncate">
-                  <b className="mr-1.5 text-navy">{Number(e.start_date.slice(8))}일</b>
-                  {e.title}
-                </li>
-              ))}
-              {events.rows.length === 0 && <li className="text-slate-400">이번 달 일정이 없습니다.</li>}
-            </ul>
-          </Widget>
+          {/* 4번째 칸: 좌측 배너(조합가입신청 등) — 관리자 > 좌측 배너에서 관리 */}
+          <section aria-label="바로가기 배너">
+            <SideBannerList banners={resolveSideBanners(s)} />
+          </section>
         </div>
       </div>
     </>

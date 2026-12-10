@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { isAdmin } from '@/lib/auth';
 import { AdminTitle, Field, Flash, Section, adminPage } from '@/components/admin/ui';
 import SubmitButton from '@/components/SubmitButton';
@@ -52,37 +53,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </Section>
 
-        <Section title="좌측 사이드바 · 조합가입신청 배너와 SNS 링크">
-          <div className="grid gap-5 md:grid-cols-[260px_1fr]">
-            <Field label="조합가입신청 배너 이미지" hint="가로형 권장 (예: 480×200px). 등록하지 않으면 기본 남색 카드가 보입니다.">
-              <div className="mb-2 overflow-hidden rounded-xl ring-1 ring-slate-200">
-                {s.joinBannerImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.joinBannerImage} alt="현재 조합가입신청 배너" className="block h-auto max-h-40 w-full object-cover" />
-                ) : (
-                  <div className="flex items-center gap-2 bg-[#0F2547] px-4 py-3.5 text-sm font-bold text-white">
-                    조합가입신청 <span className="font-normal text-white/70">(기본 카드)</span>
-                  </div>
-                )}
-              </div>
-              {s.joinBannerImage && (
-                <label className="mb-2 flex items-center gap-1.5 text-xs text-slate-500">
-                  <input type="checkbox" name="removeJoinBanner" className="accent-navy" /> 이미지 지우고 기본 카드로
-                </label>
-              )}
-              <FileInput name="joinBanner" accept="image/*" resize maxPx={960} limitMb={UPLOAD_LIMIT_MB} label="조합가입신청 배너 업로드" />
+        <Section title="좌측 사이드바 · SNS 링크">
+          <p className="mb-4 rounded-lg bg-navy-50 px-4 py-3 text-sm text-slate-700">
+            조합가입신청·조직도 같은 좌측 배너는 위쪽 메뉴의{' '}
+            <Link href="/admin/side-banners" className="font-semibold text-navy underline">
+              좌측 배너
+            </Link>
+            에서 추가·수정합니다.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="유튜브 주소" hint="비워두면 유튜브 아이콘이 숨겨집니다.">
+              <input name="youtubeUrl" maxLength={500} defaultValue={s.youtubeUrl} placeholder="https://www.youtube.com/@채널이름" className="input" />
             </Field>
-            <div className="space-y-4">
-              <Field label="배너 클릭 시 이동할 주소" hint="사이트 안 경로(/join/apply)는 같은 창, https:// 외부 주소는 새 창으로 열립니다. 비우면 /join/apply">
-                <input name="joinBannerLink" maxLength={500} defaultValue={s.joinBannerLink} placeholder="/join/apply" className="input" />
-              </Field>
-              <Field label="유튜브 주소" hint="비워두면 유튜브 아이콘이 숨겨집니다.">
-                <input name="youtubeUrl" maxLength={500} defaultValue={s.youtubeUrl} placeholder="https://www.youtube.com/@채널이름" className="input" />
-              </Field>
-              <Field label="페이스북 주소" hint="비워두면 페이스북 아이콘이 숨겨집니다.">
-                <input name="facebookUrl" maxLength={500} defaultValue={s.facebookUrl} placeholder="https://www.facebook.com/페이지이름" className="input" />
-              </Field>
-            </div>
+            <Field label="페이스북 주소" hint="비워두면 페이스북 아이콘이 숨겨집니다.">
+              <input name="facebookUrl" maxLength={500} defaultValue={s.facebookUrl} placeholder="https://www.facebook.com/페이지이름" className="input" />
+            </Field>
           </div>
         </Section>
 
@@ -156,7 +141,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <Section title="조합가입신청 외부 주소">
           <Field
             label="조합가입신청 버튼을 누르면 열 주소"
-            hint="왼쪽 메뉴 '조합가입안내 > 조합가입신청'과 가입혜택안내의 신청 버튼이 이 주소를 새 창으로 엽니다. 비워두면 홈페이지 안의 신청서가 열립니다."
+            hint="왼쪽 메뉴 '조합가입안내 > 조합가입신청', 가입혜택안내의 신청 버튼, 이동 주소가 /join/apply 인 좌측 배너가 이 주소를 새 창으로 엽니다. 비워두면 홈페이지 안의 신청서가 열립니다."
           >
             <input name="joinApplyUrl" maxLength={500} defaultValue={s.joinApplyUrl} placeholder="https://외부-신청-주소" className="input" />
           </Field>
@@ -198,6 +183,31 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <Field label="지도 임베드 주소" hint="Google 지도 → 공유 → 지도 퍼가기에서 iframe 의 src 주소(https://www.google.com/maps/embed?…)만 붙여넣으세요.">
               <input name="mapEmbedUrl" maxLength={1000} defaultValue={s.mapEmbedUrl} className="input" />
             </Field>
+          </div>
+        </Section>
+
+        <Section title="개인정보처리방침 · 이용약관 (푸터 링크 페이지)">
+          <p className="mb-4 text-sm text-slate-500">
+            푸터의 개인정보처리방침에 표시됩니다. 비워두면 위원장 이름과 대표 전화·이메일이 대신 표시됩니다.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="개인정보 보호책임자 (직책 성명)">
+              <input name="privacyOfficer" maxLength={60} defaultValue={s.privacyOfficer} placeholder="예) 사무처장 홍길동" className="input" />
+            </Field>
+            <Field label="시행일">
+              <input name="policyDate" type="date" defaultValue={s.policyDate} className="input" />
+            </Field>
+            <Field label="보호책임자 전화">
+              <input name="privacyPhone" maxLength={30} defaultValue={s.privacyPhone} placeholder={s.footerPhone} className="input" />
+            </Field>
+            <Field label="보호책임자 이메일">
+              <input name="privacyEmail" type="email" maxLength={100} defaultValue={s.privacyEmail} placeholder={s.footerEmail} className="input" />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="데이터 보관 지역" hint="Supabase 대시보드 > Project Settings > General 의 Region 을 적어 주세요. (예: 대한민국(서울), 일본(도쿄))">
+                <input name="dataRegion" maxLength={60} defaultValue={s.dataRegion} placeholder="예) 대한민국(서울)" className="input" />
+              </Field>
+            </div>
           </div>
         </Section>
 
