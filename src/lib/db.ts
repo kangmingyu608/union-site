@@ -199,6 +199,8 @@ function mergeSettings(raw: Partial<Settings> | null | undefined): Settings {
       { id: 'join', image: raw?.joinBannerImage || '', link: raw?.joinBannerLink || '/join/apply', label: '조합가입신청' },
     ];
   }
+  if (!Array.isArray(s.introSections)) s.introSections = DEFAULT_SETTINGS.introSections;
+  if (!Array.isArray(s.greetingImages)) s.greetingImages = [];
   return s;
 }
 

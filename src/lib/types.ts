@@ -144,6 +144,10 @@ export interface Settings {
   chairmanName: string;
   chairmanTitle: string;
   greetingText: string;
+  // 위원장 인사말 사진 (위에서부터 차례로 표시). 하나라도 있으면 글 대신 사진을 보여 줌
+  greetingImages: string[];
+  // 노조소개 페이지를 이루는 상자(섹션)들. 관리자 > 노조소개 에서 편집
+  introSections: IntroSection[];
   benefitsText: string; // 한 줄에 하나: "제목|설명"
   directionsText: string;
   mapEmbedUrl: string;
@@ -155,6 +159,32 @@ export interface Settings {
   dataRegion: string; // 데이터 보관 지역 (Supabase 프로젝트 지역)
   policyDate: string; // 시행일 YYYY-MM-DD
   supplyNotice: string; // 물품지원 화면 맨 위 안내 문구 (비우면 숨김)
+}
+
+// ───────────── 노조소개 페이지 편집 ─────────────
+export type IntroStyle = 'heading' | 'tint' | 'card';
+export type IntroIcon = 'book' | 'calendar' | 'bulb' | 'flag' | 'users' | 'award' | 'none';
+/** text: 일반 문단 / title: ■ 소제목 / date: 연혁 날짜 / year: 연도 표시(아래 줄들을 왼쪽 띠 상자로 묶음) */
+export type IntroBlockType = 'text' | 'title' | 'date' | 'year';
+export type IntroSize = 'xl' | 'lg' | 'md' | 'sm';
+export type IntroColor = 'default' | 'navy' | 'blue' | 'pink' | 'black' | 'gray' | 'red';
+export type IntroAlign = 'left' | 'center' | 'right';
+
+export interface IntroBlock {
+  type: IntroBlockType;
+  text: string;
+  size: IntroSize;
+  color: IntroColor;
+  align: IntroAlign;
+  bold: boolean;
+}
+
+export interface IntroSection {
+  id: string;
+  title: string; // 상자 제목 (비워 두면 제목 없이 내용만)
+  icon: IntroIcon;
+  style: IntroStyle; // heading: 큰 제목+파란 밑줄 / tint: 연한 파란 상자 / card: 흰 상자
+  blocks: IntroBlock[];
 }
 
 export const BOARD_LABEL: Record<Board, string> = {

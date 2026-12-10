@@ -160,9 +160,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
         <Section title="페이지 본문 문구">
           <div className="space-y-4">
-            <Field label="노조소개 본문">
-              <textarea name="introText" rows={8} defaultValue={s.introText} className="input" />
-            </Field>
+            <input type="hidden" name="introText" value={s.introText} />
+            <p className="rounded-lg bg-navy-50 px-4 py-3 text-sm text-slate-700">
+              노조소개 페이지는 관리자 메뉴의{' '}
+              <a href="/admin/intro" className="font-bold text-navy underline">
+                노조소개
+              </a>
+              에서, 인사말 사진은{' '}
+              <a href="/admin/greeting" className="font-bold text-navy underline">
+                인사말 사진
+              </a>
+              에서 편집합니다.
+            </p>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="위원장 직함">
                 <input name="chairmanTitle" maxLength={60} defaultValue={s.chairmanTitle} className="input" />
@@ -171,7 +180,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <input name="chairmanName" maxLength={30} defaultValue={s.chairmanName} className="input" />
               </Field>
             </div>
-            <Field label="위원장 인사말">
+            <Field label="위원장 인사말 (글)" hint="'인사말 사진'을 올리면 이 글 대신 사진이 보입니다. 사진을 모두 지우면 이 글이 다시 보입니다.">
               <textarea name="greetingText" rows={8} defaultValue={s.greetingText} className="input" />
             </Field>
             <Field label="가입혜택 목록" hint="한 줄에 하나씩, '제목|설명' 형식으로 입력합니다.">

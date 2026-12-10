@@ -1,4 +1,68 @@
-import type { Settings } from './types';
+import type { IntroBlock, IntroSection, Settings } from './types';
+
+/** 노조소개 기본 줄 만들기 도우미 */
+const b = (type: IntroBlock['type'], text: string, o: Partial<IntroBlock> = {}): IntroBlock => ({
+  type,
+  text,
+  size: type === 'title' ? 'lg' : 'md',
+  color: type === 'title' ? 'blue' : 'default',
+  align: 'left',
+  bold: type !== 'text',
+  ...o,
+});
+
+export const DEFAULT_INTRO_SECTIONS: IntroSection[] = [
+  {
+    id: 'intro-head',
+    title: '한국노총 전국택배산업노동조합이 걸어온 길',
+    icon: 'book',
+    style: 'heading',
+    blocks: [],
+  },
+  {
+    id: 'intro-lead',
+    title: '',
+    icon: 'none',
+    style: 'tint',
+    blocks: [
+      b('text', '현장을 바꾸고, 제도를 바꾸고, 노동자의 권리를 지켜온 길', { size: 'xl', color: 'navy', align: 'center', bold: true }),
+      b('text', '한국노총 전국택배산업노동조합은 택배노동자의 생명과 안전, 노동기본권 보장을 최우선 가치로 삼아 현장의 작은 목소리부터 국가 정책과 제도 개선까지 함께 만들어 왔습니다.', { color: 'black' }),
+      b('text', '우리는 단순히 문제를 제기하는 노동조합이 아니라, 사회적 대화와 교섭을 통해 실질적인 변화를 만들어내는 정책노조, 상생과 협력을 통해 지속 가능한 택배산업을 만드는 책임 있는 노동조합을 지향하고 있습니다. 과로사 방지 대책, 사회적 합의, 단체협약 체결, 주5일 배송제 추진, 적정수수료 확보, 노동기본권 보장, 복지 확대, 사회공헌 활동까지 노동자의 삶을 바꾸는 모든 변화의 중심에는 한국노총 전국택배산업노동조합이 함께했습니다.'),
+    ],
+  },
+  {
+    id: 'intro-history',
+    title: '조합 연혁',
+    icon: 'calendar',
+    style: 'card',
+    blocks: [
+      b('date', '2020년 12월'),
+      b('text', '전국택배연합노동조합 설립 신고'),
+      b('date', '2021년 1월'),
+      b('text', '강원지부 출범을 시작으로 충청·서울경기·경상·호남지부를 잇달아 설립하며 전국 조직망 구축'),
+      b('date', '2021년 2월'),
+      b('text', '한국노총 전국연대노동조합 산하 「택배산업본부」 출범 및 각 지역 지부(충청, 서울·경기, 경상, 호남) 발족'),
+      b('date', '2025년 10월'),
+      b('text', '노동조합 명칭을 한국노총 전국택배산업노동조합으로 변경'),
+      b('date', '2025년 12월'),
+      b('text', '한국노총 전국연대노동조합 지부 편입 및 설립신고사항 변경 완료'),
+    ],
+  },
+  {
+    id: 'intro-achieve',
+    title: '주요 활동 및 성과',
+    icon: 'bulb',
+    style: 'card',
+    blocks: [
+      b('year', '2021'),
+      b('title', '택배 과로사 방지 사회적 합의 이끌어내다'),
+      b('text', '국회와 정부, 택배업계가 참여한 사회적 논의 과정에서 분류작업은 택배노동자의 본연의 업무가 아니라는 원칙을 사회적으로 확립하는 데 기여하였습니다. 이를 통해 장시간 노동 개선의 첫 출발점을 마련했습니다.'),
+      b('title', '한국노총 택배산업본부 공식 출범'),
+      b('text', '"과로사 없는 택배현장"과 "노동기본권 보장"을 목표로 전국 조직을 본격적으로 확대하며 노동자의 권익 보호 활동을 시작했습니다.'),
+    ],
+  },
+];
+
 
 export const DEFAULT_SETTINGS: Settings = {
   unionName: '전국노동조합',
@@ -40,6 +104,8 @@ export const DEFAULT_SETTINGS: Settings = {
     '앞으로도 투명하고 민주적인 운영으로 조합원 여러분의 권리를 지키고, ' +
     '함께 일하는 모든 사람이 존중받는 일터를 만들어 가겠습니다. 많은 관심과 참여 부탁드립니다.\n\n' +
     '감사합니다.',
+  greetingImages: [],
+  introSections: DEFAULT_INTRO_SECTIONS,
   benefitsText:
     '무료 노무·법률 상담|임금체불, 부당해고, 직장 내 괴롭힘 등 노동 문제를 전문 상담원이 안내합니다.\n' +
     '산재 신청 지원|산재 신청 절차 안내부터 승인 이후 권리구제까지 함께합니다.\n' +

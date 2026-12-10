@@ -11,12 +11,15 @@ import type {
   Board,
   EventItem,
   Faq,
+  IntroBlock,
+  IntroSection,
   Post,
   QuickIcon,
   Settings,
   SideBanner,
   Supply,
 } from '@/lib/types';
+import { ALIGNS, BLOCK_TYPES, COLORS as INTRO_COLORS, INTRO_ICONS, INTRO_STYLES, SIZES, isOneOf } from '@/lib/intro';
 import { safeHref } from '@/lib/utils';
 
 type LoginState = { ok: boolean; message: string } | null;
@@ -210,6 +213,125 @@ export async function moveSideBanner(fd: FormData): Promise<void> {
     if (i < 0 || j < 0 || j >= list.length) return;
     [list[i], list[j]] = [list[j], list[i]];
     await persistSettings({ ...cur, sideBanners: list });
+  });
+}
+
+// ───────────── 노조소개 (상자 단위 편집, 사이트 설정 JSON 안에 저장 → SQL 불필요) ─────────────
+const INTRO_BACK = '/admin/intro';
+
+/** 한 상자의 줄 목록 읽기. 내용이 빈 줄은 삭제로 보고, '순서' 숫자대로 정렬 */
+function readBlocks(fd: FormData): IntroBlock[] {
+  const types = fd.getAll('b_type');
+  const texts = fd.getAll('b_text');
+  const sizes = fd.getAll('b_size');
+  const colors = fd.getAll('b_color');
+  const aligns = fd.getAll('b_align');
+  const orders = fd.getAll('b_order');
+  const bold = new Set(fd.getAll('b_bold').map(String)); // 체크된 줄의 번호
+  const rows: { order: number; idx: number; block: IntroBlock }[] = [];
+  for (let i = 0; i < Math.min(texts.length, 120); i++) {
+    const t = String(texts[i] ?? '').replace(/\r\n/g, '\n').trim().slice(0, 4000);
+    if (!t) continue;
+    const type = isOneOf(BLOCK_TYPES, types[i]) ? types[i] : 'text';
+    const n = Number(orders[i]);
+    rows.push({
+      order: Number.isFinite(n) ? n : 9999,
+      idx: i,
+      block: {
+        type: type as IntroBlock['type'],
+        text: type === 'year' || type === 'date' ? t.slice(0, 60) : t,
+        size: (isOneOf(SIZES, sizes[i]) ? sizes[i] : 'md') as IntroBlock['size'],
+        color: (isOneOf(INTRO_COLORS, colors[i]) ? colors[i] : 'default') as IntroBlock['color'],
+        align: (isOneOf(ALIGNS, aligns[i]) ? aligns[i] : 'left') as IntroBlock['align'],
+        bold: bold.has(String(i)),
+      },
+    });
+  }
+  rows.sort((a, b) => a.order - b.order || a.idx - b.idx);
+  return rows.map((r) => r.block);
+}
+
+export async function saveIntroSection(fd: FormData): Promise<void> {
+  await run(fd, INTRO_BACK, async () => {
+    const id = str(fd, 'id', 40);
+    const title = str(fd, 'title', 100);
+    const icon = str(fd, 'icon', 20);
+    const style = str(fd, 'style', 20);
+    const cur = await getSettings();
+    const list = [...cur.introSections];
+    const i = id ? list.findIndex((x) => x.id === id) : -1;
+    if (id && i < 0) throw new Error('존재하지 않는 상자입니다. 새로고침 후 다시 시도해 주세요.');
+    if (i < 0 && list.length >= 30) throw new Error('상자는 30개까지 만들 수 있습니다.');
+    const next: IntroSection = {
+      id: i >= 0 ? list[i].id : crypto.randomUUID(),
+      title,
+      icon: (isOneOf(INTRO_ICONS, icon) ? icon : 'none') as IntroSection['icon'],
+      style: (isOneOf(INTRO_STYLES, style) ? style : 'card') as IntroSection['style'],
+      blocks: readBlocks(fd),
+    };
+    if (!next.title && next.blocks.length === 0) throw new Error('상자 제목이나 내용을 한 줄 이상 입력해 주세요.');
+    if (i >= 0) list[i] = next;
+    else list.push(next);
+    await persistSettings({ ...cur, introSections: list });
+  });
+}
+
+export async function deleteIntroSection(fd: FormData): Promise<void> {
+  await run(fd, INTRO_BACK, async () => {
+    const id = str(fd, 'id', 40);
+    const cur = await getSettings();
+    await persistSettings({ ...cur, introSections: cur.introSections.filter((x) => x.id !== id) });
+  });
+}
+
+export async function moveIntroSection(fd: FormData): Promise<void> {
+  await run(fd, INTRO_BACK, async () => {
+    const id = str(fd, 'id', 40);
+    const cur = await getSettings();
+    const list = [...cur.introSections];
+    const i = list.findIndex((x) => x.id === id);
+    const j = fd.get('dir') === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    await persistSettings({ ...cur, introSections: list });
+  });
+}
+
+// ───────────── 위원장 인사말 사진 ─────────────
+const GREETING_BACK = '/admin/greeting';
+
+export async function addGreetingImages(fd: FormData): Promise<void> {
+  await run(fd, GREETING_BACK, async () => {
+    const files = fd.getAll('images').filter(isFile);
+    if (files.length === 0) throw new Error('올릴 사진을 선택해 주세요.');
+    if (files.some((f) => !(f as File).type.startsWith('image/'))) throw new Error('사진 파일(jpg, png 등)만 올릴 수 있습니다.');
+    const cur = await getSettings();
+    if (cur.greetingImages.length + files.length > 10) throw new Error('인사말 사진은 10장까지 올릴 수 있습니다.');
+    const up = await uploadMany(files, 'greeting');
+    await persistSettings({ ...cur, greetingImages: [...cur.greetingImages, ...up.map((a) => a.url)] });
+  });
+}
+
+export async function deleteGreetingImage(fd: FormData): Promise<void> {
+  await run(fd, GREETING_BACK, async () => {
+    const url = str(fd, 'url', 1000);
+    const cur = await getSettings();
+    if (!cur.greetingImages.includes(url)) return;
+    if (isUploaded(url)) await removeFile(url);
+    await persistSettings({ ...cur, greetingImages: cur.greetingImages.filter((x) => x !== url) });
+  });
+}
+
+export async function moveGreetingImage(fd: FormData): Promise<void> {
+  await run(fd, GREETING_BACK, async () => {
+    const url = str(fd, 'url', 1000);
+    const cur = await getSettings();
+    const list = [...cur.greetingImages];
+    const i = list.indexOf(url);
+    const j = fd.get('dir') === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    await persistSettings({ ...cur, greetingImages: list });
   });
 }
 
